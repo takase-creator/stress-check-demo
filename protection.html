@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシー保護のルール｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;
+    --ok:#27500a;--ok-soft:#eaf3de;--danger:#a32d2d;--danger-soft:#fcebeb}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:760px;margin:0 auto;padding:26px 20px 70px}
+  .hero{background:linear-gradient(120deg,#0a5a46,#0e7a5f 55%,#12a184);color:#fff;
+    border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:22px}
+  .hero .lock{font-size:34px;line-height:1}
+  .hero h1{font-size:22px;margin:8px 0 6px}
+  .hero p{margin:0;color:rgba(255,255,255,.9);font-size:14px}
+  h2{font-size:18px;margin:30px 0 12px;padding-left:10px;border-left:4px solid var(--brand)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .muted{color:var(--sub);font-size:13px}
+  a{color:var(--brand)}
+  /* マトリクス */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:0 0 10px}
+  .legend b{font-size:15px}
+  .ok{color:var(--ok)} .no{color:var(--danger)} .lim{color:var(--warn)}
+  .mtx-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:center}
+  thead th{background:#fafbfc;color:var(--sub);font-size:12px;font-weight:600}
+  tbody th{text-align:left;font-weight:600;font-size:13.5px;white-space:nowrap;background:#fff}
+  tr:last-child td,tr:last-child th{border-bottom:none}
+  .sym{font-size:17px;font-weight:700}
+  .cell-note{display:block;font-size:10.5px;color:var(--sub);font-weight:400}
+  .colself{background:var(--brand-soft)}
+  /* 5つの約束 */
+  .promise{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+  .promise:last-child{border-bottom:none}
+  .promise .n{flex:none;width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);
+    display:flex;align-items:center;justify-content:center;font-weight:700}
+  .promise .tt{font-weight:600;font-size:15px}
+  .promise .dd{color:var(--sub);font-size:13px;margin-top:2px}
+  .promise .dd b{color:var(--ink)}
+  .law{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;
+    padding:3px 12px;font-size:12px;font-weight:600;margin:4px 6px 0 0}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">プライバシー保護のルール ── どなたでもご確認いただけます</div>
+<main>
+  <div class="hero">
+    <div class="lock">🔒</div>
+    <h1>あなたの結果は、会社には見えません</h1>
+    <p>ストレスチェックの結果は、法律とシステムの両方で守られています。<br>安心して、正直にお答えください。</p>
+  </div>
+
+  <h2>誰が何を見られるか（ひと目でわかる表）</h2>
+  <div class="card">
+    <div class="legend">
+      <span><b class="ok">◯</b> 見られます</span>
+      <span><b class="no">✕</b> 見られません</span>
+      <span><b class="lim">△</b> 匿名で限定的に</span>
+    </div>
+    <div class="mtx-wrap">
+      <table>
+        <thead><tr>
+          <th style="text-align:left">データの種類</th>
+          <th class="colself">本人<br>（従業員）</th><th>会社<br>（オーナー）</th><th>産業医<br>（実施者）</th><th>管理本部</th>
+        </tr></thead>
+        <tbody>
+          <tr><th>受検したか（有無）</th>
+            <td class="colself sym ok">◯</td><td class="sym ok">◯<span class="cell-note">人数・有無のみ</span></td><td class="sym ok">◯</td><td class="sym ok">◯<span class="cell-note">人数のみ</span></td></tr>
+          <tr><th>回答内容・点数</th>
+            <td class="colself sym ok">◯</td><td class="sym no">✕</td><td class="sym ok">◯</td><td class="sym no">✕</td></tr>
+          <tr><th>高ストレスかどうかの判定</th>
+            <td class="colself sym ok">◯</td><td class="sym no">✕</td><td class="sym ok">◯</td><td class="sym no">✕</td></tr>
+          <tr><th>氏名と結果のひもづけ</th>
+            <td class="colself sym ok">◯</td><td class="sym no">✕</td><td class="sym lim">△<span class="cell-note">匿名コード／必要時のみ</span></td><td class="sym no">✕</td></tr>
+          <tr><th>面接を申し込んだか</th>
+            <td class="colself sym ok">◯</td><td class="sym no">✕</td><td class="sym ok">◯</td><td class="sym no">✕<span class="cell-note">受付のみ</span></td></tr>
+          <tr><th>会社の請求・契約情報</th>
+            <td class="colself sym no">✕</td><td class="sym ok">◯</td><td class="sym no">✕</td><td class="sym ok">◯</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:12px 0 0">※「会社（オーナー）」＝あなたのお店の経営者・上司です。結果・点数・判定は<b>一切見えません</b>。見えるのは「受けたか／まだか」の人数だけです。</p>
+  </div>
+
+  <h2>5つのお約束</h2>
+  <div class="card">
+    <div class="promise"><div class="n">1</div><div>
+      <div class="tt">個人の結果は、会社に見せません</div>
+      <div class="dd">本人の同意なく、点数や高ストレス判定を会社（人事権者）へ提供することは<b>法律で禁止</b>されています。</div></div></div>
+    <div class="promise"><div class="n">2</div><div>
+      <div class="tt">名前ではなく「匿名コード」で管理します</div>
+      <div class="dd">産業医の画面でも、通常は <code>EMP-0000</code> のような匿名コードで表示。氏名との照合は必要なときだけです。</div></div></div>
+    <div class="promise"><div class="n">3</div><div>
+      <div class="tt">クレジットカード番号は当社で保持しません</div>
+      <div class="dd">決済は決済代行会社（GMO）の安全な画面で行い、カード番号は当社のシステムを一切通りません。</div></div></div>
+    <div class="promise"><div class="n">4</div><div>
+      <div class="tt">面接を受けるかどうかは、あなたの自由です</div>
+      <div class="dd">高ストレスでも、申し込むかは本人の意思。<b>受けないことや未受検を理由に、会社が不利益な扱いをすることは禁止</b>されています。申し込んだ場合のみ、結果が実施者に共有されます。</div></div></div>
+    <div class="promise"><div class="n">5</div><div>
+      <div class="tt">操作は記録し、結果は期限後に廃棄します</div>
+      <div class="dd">誰がいつ何をしたかは監査ログに記録（不正閲覧の防止）。結果・面接記録は法令に基づき<b>5年間</b>保存後、確実に廃棄します。目的外には使いません。</div></div></div>
+  </div>
+
+  <h2>根拠となる法律・基準</h2>
+  <div class="card">
+    <span class="law">労働安全衛生法（第66条の10）</span>
+    <span class="law">個人情報保護法（要配慮個人情報）</span>
+    <span class="law">小規模事業場ストレスチェック制度実施マニュアル（2026）</span>
+    <p class="muted" style="margin:12px 0 0">
+      さらに詳しくは <a href="privacy.html">プライバシーポリシー</a>／
+      <a href="SECURITY.md">セキュリティ・個人情報保護 方針書（役員会向け）</a> をご覧ください。
+      ご不明な点は <a href="diagnose.html">自動診断</a> または右下の「質問する」からどうぞ。
+    </p>
+  </div>
+
+  <p class="muted" style="text-align:center;margin-top:24px">
+    <a href="index.html">ホーム</a>　｜　<a href="check.html?c=demo&name=デモ会社">受検してみる</a>　｜　<a href="faq.html">FAQ・問い合わせ</a></p>
+</main>
+<script src="bot.js"></script>
+</body>
+</html>
