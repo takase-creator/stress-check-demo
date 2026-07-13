@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オーナー用マイページ｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;--ok:#27500a;--ok-soft:#eaf3de}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:640px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .muted{color:var(--sub);font-size:13px}
+  select,input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+  .btn{border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn.sm{padding:6px 11px;font-size:12px}
+  .steps{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+  .step{flex:1;min-width:120px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:12px;color:var(--sub);background:#fafbfc}
+  .step.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:8px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:center}
+  .kpi .n{font-size:26px;font-weight:700}
+  .kpi .l{font-size:12px;color:var(--sub)}
+  .notice{background:#eef4fb;border:1px solid #cfe0f2;color:#1b3a5b;border-radius:10px;padding:11px 14px;font-size:13px;margin-top:14px}
+  a{color:var(--brand)}
+  .hide{display:none}
+  textarea{width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;resize:vertical}
+  .rlist{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .rrow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:14px;background:#fafbfc}
+  .pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+  .pill.done{background:var(--brand-soft);color:var(--brand)}
+  .pill.not{background:#f0f2f4;color:var(--sub)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：この端末に保存された登録・受検データを表示します</div>
+<main>
+  <h1>オーナー用マイページ</h1>
+  <p class="lead">加盟店オーナー向けの管理ページです。お店の受検の進み具合を確認できます。</p>
+
+  <div id="guideCard" class="guide hide">
+    <button class="gx" onclick="dismissGuide('owner')" aria-label="閉じる">×</button>
+    <b class="gt">はじめての方へ（この画面は加盟店オーナー用です）</b>
+    <ol>
+      <li><a href="register.html">お申し込み</a>後、GMOからのメールでカード登録（決済の確認は本部が行います）</li>
+      <li>下の「従業員名簿」に従業員のID（メール・電話番号・番号）を登録</li>
+      <li>QRコードを従業員に配布 → この画面で「受検したかどうか」を確認（結果は表示されません）</li>
+    </ol>
+  </div>
+  <div id="todo" class="todo hide"></div>
+
+  <div id="noReg" class="card hide">
+    <p style="margin:0">まだお申し込みがありません。まずは <a href="register.html">お申し込みフォーム</a> からご登録ください。</p>
+  </div>
+
+  <div id="body" class="hide">
+    <div class="card">
+      <label class="muted" style="display:block;margin-bottom:6px">表示するお店（デモ用の切替）</label>
+      <select id="coSel" onchange="render()"></select>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:15px;margin:0 0 4px">現在の状況</h2>
+      <div class="steps" id="steps"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="n" id="kEmp">—</div><div class="l">従業員数（登録）</div></div>
+        <div class="kpi"><div class="n" id="kDone">—</div><div class="l">受検完了</div></div>
+      </div>
+      <div class="notice">従業員<b>個人の結果はこのページには表示されません</b>。個人結果は法令に基づき、実施者（産業医等）のみが取り扱います。高ストレス者への面接のご案内も実施者側から行われます。</div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:15px;margin:0 0 4px">従業員名簿（受検対象者のID）</h2>
+      <p class="muted" style="margin:0 0 10px">従業員のID（メールアドレス・電話番号・所定の番号のいずれか）を1行に1つ入力してください。従業員は受検のはじめにこのIDを入力します。</p>
+      <textarea id="rosterBox" placeholder="例：&#10;taro@example.com&#10;090-1234-5678&#10;A-003"></textarea>
+      <div style="margin-top:10px"><button class="btn" onclick="saveRoster(event)">名簿を保存</button></div>
+      <div class="rlist" id="rosterList"></div>
+      <div class="notice">この一覧でわかるのは<b>「受検したかどうか」だけ</b>です。回答内容・点数・判定は表示されません（実施者のみが取り扱います）。また、<b>未受検を理由とする不利益な取扱いは法律で禁止</b>されています。受検は本人の自由のため、再案内までにとどめてください。</div>
+    </div>
+
+    <div class="card" id="qrCard">
+      <h2 style="font-size:15px;margin:0 0 4px">従業員への受検案内（QRコード）</h2>
+      <p class="muted" style="margin:0 0 12px">このQRコード／URLを従業員に配布してください。</p>
+      <div style="text-align:center"><div id="qr" style="display:inline-block"></div></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input id="qrUrl" readonly>
+        <button class="btn ghost sm" onclick="copyUrl(event)">URLをコピー</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted" style="text-align:center"><a href="home.html">ホーム</a>　｜　<a href="register.html">お申し込み</a>　｜　<a href="faq.html">FAQ・問い合わせ</a></p>
+</main>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+const $=id=>document.getElementById(id);
+function regs(){try{return JSON.parse(localStorage.getItem('scd_registrations'))||[];}catch(e){return[];}}
+function setRegs(a){localStorage.setItem('scd_registrations',JSON.stringify(a));}
+function results(){try{return JSON.parse(localStorage.getItem('scd_results'))||[];}catch(e){return[];}}
+const STEPS=['① カード登録','② 決済確認','③ 受検配布中'];
+const norm=s=>String(s||'').trim().toLowerCase();
+
+function saveRoster(ev){
+  const a=regs(); const i=+$('coSel').value||0; if(!a[i])return;
+  const seen=new Set();
+  a[i].roster=$('rosterBox').value.split('\n').map(s=>s.trim()).filter(s=>{
+    if(!s)return false; const k=norm(s); if(seen.has(k))return false; seen.add(k); return true;});
+  setRegs(a); render();
+  const b=ev.target,o=b.textContent;b.textContent='保存しました';setTimeout(()=>b.textContent=o,1500);
+}
+function renderRoster(e){
+  const roster=e.roster||[];
+  $('rosterBox').value=roster.join('\n');
+  const rs=results().filter(r=>r.token===e.token);
+  const doneIds=new Set(rs.map(r=>norm(r.eid)).filter(Boolean));
+  $('rosterList').innerHTML=roster.length
+    ? roster.map(id=>{
+        const done=doneIds.has(norm(id));
+        return `<div class="rrow"><span>${esc(id)}</span><span class="pill ${done?'done':'not'}">${done?'受検済み':'未受検'}</span></div>`;
+      }).join('')
+    : '<p class="muted" style="margin:8px 0 0">名簿が未登録です。登録すると、誰が受検済みかを確認できます（結果は表示されません）。</p>';
+}
+
+function initGuide(k){if(!localStorage.getItem('scd_guide_'+k))$('guideCard').classList.remove('hide');}
+function dismissGuide(k){localStorage.setItem('scd_guide_'+k,'1');$('guideCard').classList.add('hide');}
+function renderTodo(e){
+  const t=$('todo'); if(!e){t.classList.add('hide');return;}
+  const rs=results().filter(r=>r.token===e.token);
+  const roster=e.roster||[];
+  let cls='',msg='',btn='';
+  if(e.status<3){msg='お申し込み受付済みです。決済の確認・受検の配信は本部側で処理中です（完了メールをお待ちください）';}
+  else if(!roster.length){msg='受検を始める準備：従業員名簿（ID）を登録しましょう';
+    btn='<button class="btn sm" onclick="document.getElementById(\'rosterBox\').focus()">名簿を入力する</button>';}
+  else{
+    const done=new Set(rs.map(r=>norm(r.eid)).filter(Boolean));
+    const not=roster.filter(id=>!done.has(norm(id))).length;
+    if(not>0){msg='未受検が '+not+' 名います。QRコード／URLを再配布して案内しましょう（強制はできません）';
+      btn='<button class="btn sm" onclick="document.getElementById(\'qrCard\').scrollIntoView({behavior:\'smooth\'})">QRを表示する</button>';}
+    else{cls='ok';msg='全員受検済みです。今やることはありません ✓';}
+  }
+  t.className='todo '+(cls||''); t.innerHTML='<span class="tl">今やること</span><span class="tt">'+msg+'</span>'+btn;
+}
+function init(){
+  const a=regs();
+  initGuide('owner');
+  if(!a.length){$('noReg').classList.remove('hide');
+    $('todo').className='todo';
+    $('todo').innerHTML='<span class="tl">今やること</span><span class="tt">まずはお申し込みから始めましょう</span><a class="btn sm" href="register.html" style="text-decoration:none">お申し込みへ</a>';
+    return;}
+  $('body').classList.remove('hide');
+  $('coSel').innerHTML=a.map((e,i)=>`<option value="${i}">${esc(e.name)}</option>`).join('');
+  render();
+}
+function render(){
+  const a=regs(); const e=a[+$('coSel').value||0]; if(!e)return;
+  $('steps').innerHTML=STEPS.map((s,i)=>`<div class="step ${e.status>=i+1?'on':''}">${s}</div>`).join('');
+  $('kEmp').textContent=e.emp+'名';
+  const done=results().filter(r=>r.token===e.token).length;
+  $('kDone').textContent=done+'名';
+  renderRoster(e);
+  renderTodo(e);
+  const url=new URL('check.html?c='+encodeURIComponent(e.token||'demo')+'&name='+encodeURIComponent(e.name)+(e.mode==='80'?'&mode=80':''), location.href).href;
+  $('qrUrl').value=url;
+  const box=$('qr'); box.innerHTML='';
+  if(window.QRCode) new QRCode(box,{text:url,width:150,height:150});
+}
+function copyUrl(ev){const t=$('qrUrl');t.select();try{navigator.clipboard.writeText(t.value);}catch(_){}
+  const b=ev.target,o=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=o,1500);}
+init();
+</script>
+<script src="bot.js"></script>
+</body>
+</html>

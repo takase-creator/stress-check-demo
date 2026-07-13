@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>料金プラン｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;--ok:#27500a;--ok-soft:#eaf3de}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:760px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--sub);margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+  .plan-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .plan-name{font-size:18px;font-weight:600}
+  .price{font-size:26px;font-weight:700;color:var(--brand)}
+  .price small{font-size:13px;color:var(--sub);font-weight:400}
+  .tag{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+  ul{margin:14px 0 0;padding-left:0;list-style:none}
+  li{padding:7px 0 7px 28px;position:relative;border-bottom:1px solid var(--line)}
+  li:last-child{border-bottom:none}
+  li::before{content:"✓";position:absolute;left:4px;color:var(--brand);font-weight:700}
+  li.opt::before{content:"＋";color:var(--warn)}
+  .opt-note{color:var(--sub);font-size:12px;margin-left:6px}
+  .free{display:inline-block;background:var(--ok-soft);color:var(--ok);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:8px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+  .muted{color:var(--sub);font-size:13px}
+  a{color:var(--brand)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：金額・内容は設定例です。正式な料金は契約内容に合わせて設定します。</div>
+<main>
+  <h1>料金プラン</h1>
+  <p class="lead">2028年4月から、従業員50人未満の事業場もストレスチェックが義務化されます。最小限の手間で対応できるプランをご用意しています。</p>
+
+  <div class="card">
+    <div class="plan-head">
+      <div><span class="tag">通常価格</span><div class="plan-name">スタンダード</div></div>
+      <div class="price">¥20,000 <small>/ 事業場（年額・税別）</small></div>
+    </div>
+    <ul>
+      <li><b>ストレスチェック費用を含む</b>（受検環境・57／80項目・結果表示・高ストレス判定・CSV出力）</li>
+      <li><b>産業医</b>（ストレスチェック実施時の実施者として対応）</li>
+      <li><b>FAQ・メール問い合わせ</b>対応／QRコード受検導線／操作マニュアル</li>
+      <li>対象：単独・小口契約（50名未満の小規模事業場中心）／<b>最低契約期間 1年</b></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="plan-head">
+      <div><span class="tag">交渉価格</span><div class="plan-name">複数事業場</div></div>
+      <div class="price">¥15,000 <small>/ 事業場（年額・税別）</small></div>
+    </div>
+    <ul>
+      <li>内容は通常価格と同じ（標準運用・個別カスタマイズなし）</li>
+      <li>条件：複数事業場の一括契約・年額一括払い／<b>最低契約期間 2年</b></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="plan-head">
+      <div><span class="tag">本部一括価格</span><div class="plan-name">本部一括</div></div>
+      <div class="price">¥10,000 <small>/ 事業場（年額・税別）</small></div>
+    </div>
+    <ul>
+      <li>内容は通常価格と同じ（標準フォーマット・紙対応なし・個別カスタマイズなし）</li>
+      <li>条件：数百〜数千事業場の本部一括契約・本部一括請求・問い合わせの本部集約／<b>最低契約期間 3年</b></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="plan-name" style="margin-bottom:4px">別オプション（本体料金に含まれません）</div>
+    <p class="muted" style="margin:0">必要な企業・従業員だけが追加できます。</p>
+    <ul>
+      <li class="opt"><b>医師面接　¥50,000〜60,000 / 名</b><span class="opt-note">医師面接・面接結果報告書・就業上の措置に関する医師意見・記録管理を含む</span></li>
+      <li class="opt"><b>メンタルヘルス窓口</b><span class="opt-note">カウンセラーによる相談窓口</span></li>
+    </ul>
+    <p class="muted" style="margin-top:14px">※ 50人未満の事業場は、高ストレス者の医師面接を<b>地域産業保健センター</b>に <span class="free">無料</span> で依頼することもできます（マニュアル推奨）。</p>
+  </div>
+
+  <div style="text-align:center;margin:24px 0">
+    <a class="btn" href="register.html">お申し込みへ進む</a>
+  </div>
+
+  <p class="muted" style="text-align:center"><a href="home.html">ホーム</a>　｜　<a href="faq.html">FAQ・問い合わせ</a>　｜　<a href="manual.html">操作マニュアル</a>　｜　<a href="privacy.html">プライバシーポリシー</a></p>
+</main>
+<script src="bot.js"></script>
+</body>
+</html>

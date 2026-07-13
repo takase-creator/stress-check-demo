@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代理店向け 全仕様ガイド｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;--ok:#27500a;--ok-soft:#eaf3de}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  h1{font-size:23px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 18px}
+  h2{font-size:18px;margin:34px 0 10px;padding-left:10px;border-left:4px solid var(--brand)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card)}
+  th,td{text-align:left;padding:9px 11px;border:1px solid var(--line);vertical-align:top}
+  th{background:#fafbfc;color:var(--sub);font-size:12px;white-space:nowrap}
+  .muted{color:var(--sub);font-size:13px}
+  a{color:var(--brand)}
+  ol.steps{padding-left:22px;margin:8px 0}
+  ol.steps li{margin-bottom:6px}
+  .pill{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;margin-right:6px}
+  .pill.opt{background:var(--warn-soft);color:var(--warn)}
+  .pill.free{background:var(--ok-soft);color:var(--ok)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;margin-bottom:8px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:14px;list-style:none;position:relative;transition:background .15s}
+  summary:hover{background:#f7f9fa}
+  summary::after{content:"＋";position:absolute;right:16px;color:var(--sub)}
+  details[open] summary::after{content:"－"}
+  details .a{padding:0 16px 14px;font-size:14px;color:#2a333f}
+  .toc{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+  .toc a{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13px;text-decoration:none;color:var(--sub)}
+  .toc a:hover{border-color:var(--brand);color:var(--brand)}
+  .kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+  .kpi3 .k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .kpi3 .n{font-size:20px;font-weight:700;color:var(--brand)}
+  .kpi3 .l{font-size:11px;color:var(--sub)}
+  @media(max-width:640px){.kpi3{grid-template-columns:1fr 1fr}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：代理店・パートナー向け資料（内容は現時点の仕様です）</div>
+<main>
+  <h1>代理店向け 全仕様ガイド</h1>
+  <p class="lead">初めての方がこのページだけでサービス全体を説明できるようにまとめています。右下の「質問する」ボタンからも調べられます。</p>
+
+  <div class="kpi3">
+    <div class="k"><div class="n">¥10,000〜20,000</div><div class="l">1事業場・年（契約規模で3段階）</div></div>
+    <div class="k"><div class="n">2028年4月</div><div class="l">50人未満も義務化</div></div>
+    <div class="k"><div class="n">5〜15分</div><div class="l">従業員の受検時間</div></div>
+  </div>
+
+  <div class="toc">
+    <a href="#what">サービス概要</a><a href="#include">提供内容</a><a href="#roles">画面と役割</a>
+    <a href="#flow">導入の流れ</a><a href="#survey">調査票と判定</a><a href="#high">高ストレス対応</a>
+    <a href="#privacy">個人情報</a><a href="#law">法改正</a><a href="#faq">FAQ</a>
+  </div>
+
+  <h2 id="what">1. サービス概要（30秒版）</h2>
+  <div class="card">
+    <p style="margin:0">2025年の法改正で、<b>従業員50人未満の会社にもストレスチェックが義務化</b>されます（2028年4月1日施行）。本サービスは、小規模な加盟店・事業所向けに<b>申し込み→決済→受検→医師（実施者）の確認まで全てオンライン</b>で完結するパッケージです。会社側の作業はQRコードを従業員に配るだけ。競合の下値が3万円のところ、<b>年2万円/社</b>で提供します。</p>
+  </div>
+
+  <h2 id="include">2. 提供内容と価格体系</h2>
+  <table>
+    <tr><th>価格3層</th><td>
+      <b>通常 ¥20,000</b>（最低1年・単独/小口）／<b>交渉 ¥15,000</b>（最低2年・複数事業場・年額一括）／<b>本部一括 ¥10,000</b>（最低3年・数百〜数千事業場・本部一括請求・紙対応なし）<br>
+      <span class="muted">※すべて1事業場あたり年額・税別。価格が低いほど最低契約期間が長くなります。</span>
+    </td></tr>
+    <tr><th>医師面接<br>（別料金）</th><td><b>¥50,000〜60,000／名</b>：医師面接・面接結果報告書・就業上の措置に関する医師意見・記録管理を含む。<b>本体料金に面接は含まれません</b>。50人未満は地域産業保健センター（無料）も利用可 <span class="pill free">無料</span></td></tr>
+    <tr><th>基本パッケージ<br>（本体）</th><td>
+      <span class="pill">ストレスチェック費用込み</span>
+      <span class="pill">実施時の産業医（実施者）対応</span>
+      <span class="pill">FAQ・メール問い合わせ対応</span><br>
+      受検環境（57項目 または 80項目）／QRコード受検導線／本人への結果表示／高ストレス者の自動判定／CSV出力／操作マニュアル
+    </td></tr>
+    <tr><th>別オプション</th><td>
+      <span class="pill opt">産業医の面談</span>
+      <span class="pill opt">メンタルヘルス窓口（カウンセラー）</span><br>
+      <span class="muted">※50人未満の事業場は、医師の面接指導を<b>地域産業保健センターに無料で依頼</b>することも可能です <span class="pill free">無料</span></span>
+    </td></tr>
+  </table>
+
+  <h2 id="roles">3. 画面と役割（4つの登場人物）</h2>
+  <table>
+    <tr><th>加盟店オーナー</th><td>申し込み・決済・従業員名簿（ID）の登録・QR配布。マイページで確認できるのは<b>受検の有無まで</b>で、<b>回答内容・点数・判定は見えません</b>。→ <a href="register.html">申込</a>／<a href="owner.html">マイページ</a></td></tr>
+    <tr><th>従業員</th><td>QRから受検（5〜15分）→ その場で自分の結果を確認。高ストレス時のみ相談窓口を案内。→ <a href="check.html?c=demo&name=デモ会社">受検デモ</a></td></tr>
+    <tr><th>アサイン産業医（実施者）</th><td>月1回「月次まとめ確認」1画面で全社を確認・承認（約1時間/月）。→ <a href="sanpoi.html">実施者画面</a></td></tr>
+    <tr><th>ストレスチェック管理本部</th><td>登録・GMO決済確認・受検配信・取引先CSV。<b>個人結果は扱いません</b>。→ <a href="hq.html">管理本部画面</a></td></tr>
+  </table>
+
+  <h2 id="flow">4. 導入の流れ（申込から完了まで）</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>申し込み</b>：オーナーがWEBフォームに会社情報・従業員数を入力し、プライバシーポリシーに同意（調査票57/80もここで選択）</li>
+      <li><b>決済</b>：GMOからメールが届き、カードを登録（<b>カード番号は当社を経由しません</b>）</li>
+      <li><b>配布</b>：決済確認後、受検用QRコード／URLが発行される → 従業員に配るだけ</li>
+      <li><b>受検</b>：従業員がスマホ/PCで回答 → 結果は本人に即時表示</li>
+      <li><b>確認</b>：実施者（産業医）が月次でまとめて確認・承認（記録・監査証跡つき）</li>
+      <li><b>面接</b>：高ストレス者が希望した場合のみ、医師の面接指導や相談窓口へ接続</li>
+    </ol>
+  </div>
+
+  <h2 id="survey">5. 調査票と判定</h2>
+  <div class="card">
+    <p style="margin:0 0 8px"><b>57項目</b>＝厚労省「職業性ストレス簡易調査票」（標準・約5〜10分）。<b>80項目</b>＝57項目＋新職業性ストレス簡易調査票の追加23問（職場環境・ハラスメント・エンゲイジメント等、約10〜15分）。</p>
+    <p style="margin:0">高ストレス判定は厚労省の数値基準（合計点数法）：<b>領域B（心身の反応）77点以上</b>、または<b>A＋C合算76点以上かつB63点以上</b>。判定はシステムが自動で行い、実施者（医師）が確認・承認します。</p>
+  </div>
+
+  <h2 id="high">6. 高ストレス者への対応</h2>
+  <div class="card">
+    <p style="margin:0 0 8px">結果は<b>本人の画面にだけ</b>表示され、高ストレス該当者にのみ相談・面接の窓口カードが出ます。<b>受ける・受けないは本人の自由</b>です。</p>
+    <p style="margin:0">動線は2つ：①本人が窓口（産業医面談・カウンセラーA/B/C・地域産業保健センター）を自分で予約（結果データは渡さない）／②「医師の面接指導を申し込む」ボタンで申出（申出＝会社への結果提供に同意したものとみなされる。申出から概ね1か月以内に面接指導を実施）。</p>
+  </div>
+
+  <h2 id="privacy">7. 個人情報・セキュリティ</h2>
+  <div class="card">
+    <p style="margin:0">
+      ・ストレスチェック結果は<b>要配慮個人情報</b>。実施者・実施事務従事者だけが取り扱い、会社（人事権者）には本人同意なく提供しません<br>
+      ・カード情報は<b>非保持</b>（GMOトークン決済）／請求データと結果データは完全分離<br>
+      ・従業員は匿名コード表示／操作は監査証跡に記録／結果・面接記録は5年保存<br>
+      ・詳細は <a href="SECURITY.md">SECURITY.md（役員会向け方針書）</a>・<a href="privacy.html">プライバシーポリシー</a>
+    </p>
+  </div>
+
+  <h2 id="law">8. 法改正スケジュール</h2>
+  <div class="card">
+    <p style="margin:0">2015年12月〜：50人以上は義務（施行済み）／<b>2025年5月14日</b>：改正労働安全衛生法 公布／<b>2028年4月1日：50人未満の全事業場で義務化</b>（2026年5月の労働政策審議会で施行日決定）。厚労省は「小規模事業場ストレスチェック制度実施マニュアル」（2026年2月）を公表済みで、本サービスはこれに準拠しています。</p>
+  </div>
+
+  <h2 id="faq">9. よくある質問（代理店がよく受ける質問）</h2>
+  <details><summary>Q. 会社（オーナー）は従業員の結果を見られますか？</summary>
+    <div class="a">A. 見られません。法律で、本人の同意なく個人結果を会社に提供することが禁じられています。オーナー画面には「受検が終わった人数」だけが表示されます。従業員が安心して正直に回答できることが制度の前提です。</div></details>
+  <details><summary>Q. 産業医がいない会社でも導入できますか？</summary>
+    <div class="a">A. できます。当社がアサインする産業医（実施者）がストレスチェックの確認・承認を行うため、会社側で産業医を用意する必要はありません（50人未満は選任義務もありません）。面接指導は地域産業保健センター（無料）も利用できます。</div></details>
+  <details><summary>Q. 従業員が3名でも対象ですか？パート・アルバイトは？</summary>
+    <div class="a">A. 2028年4月以降、労働者を1人でも雇う事業場は規模にかかわらず対象です。パート・アルバイトも、契約期間1年以上かつ週の労働時間が正社員の3/4以上なら受検対象になります（それ未満でも受けさせることは可能）。</div></details>
+  <details><summary>Q. 受検しない従業員がいたらどうなりますか？</summary>
+    <div class="a">A. 受検は従業員の義務ではなく、強制はできません。会社の義務は「受検の機会を提供すること」です。システムが未受検者の人数を表示するので、案内の再配布で受検率を上げられます。</div></details>
+  <details><summary>Q. 高ストレス者が出たら会社は何をすればいいですか？</summary>
+    <div class="a">A. 会社側の作業はありません。本人にだけ通知され、本人が希望した場合のみ面接指導につながります。本人が申し出た場合、会社は面接指導を受けさせる義務（申出から概ね1か月以内）と、医師の意見を聴いて必要な就業上の配慮を行う義務があります。</div></details>
+  <details><summary>Q. 紙での受検はできますか？</summary>
+    <div class="a">A. 本サービスはWEB受検専用です（QRコード/URL）。スマホがあれば受検できるため、小規模事業場では紙より運用が簡単です。</div></details>
+  <details><summary>Q. 解約・返金はできますか？</summary>
+    <div class="a">A. 年間契約です。解約条件・返金規定は契約書に基づきます（詳細は担当まで）。</div></details>
+  <details><summary>Q. 集団分析はありますか？</summary>
+    <div class="a">A. 集団分析は10人未満の集団では個人特定リスクがあるため原則実施しません（法令上も努力義務）。3名規模の加盟店では個人保護を優先する設計です。</div></details>
+  <details><summary>Q. 結果のデータはどこに保存されますか？</summary>
+    <div class="a">A. デモ版は端末のブラウザ内のみ。本番はサーバーに暗号化保存し、実施者のみアクセス可能、5年保存後に廃棄します（SECURITY.md参照）。</div></details>
+  <details><summary>Q. 競合サービスとの違いは？</summary>
+    <div class="a">A. ①価格（競合下値3万円に対し2万円）②会社側の作業がQR配布だけ③実施者（産業医）込みで丸ごと完結④小規模事業場マニュアル(2026)準拠の設計、の4点です。</div></details>
+
+  <div class="card" style="margin-top:20px">
+    <b>お問い合わせ</b>
+    <p class="muted" style="margin:6px 0 0">右下の「質問する」ボタン（選択式）、または <a href="faq.html">FAQ・メールフォーム</a> をご利用ください。</p>
+  </div>
+
+  <p class="muted" style="text-align:center;margin-top:26px"><a href="home.html">ホーム</a>　｜　<a href="manual.html">操作マニュアル</a>　｜　<a href="plans.html">料金プラン</a>　｜　<a href="privacy.html">プライバシーポリシー</a></p>
+</main>
+<script src="bot.js"></script>
+</body>
+</html>

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>産業医ダッシュボード｜ストレスチェック実施者用</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e4e7eb; --ink:#1c2530; --sub:#5b6675;
+    --brand:#0f6e56; --brand-soft:#e1f5ee; --warn:#b45309; --warn-soft:#fdf1e3;
+    --danger:#a32d2d; --danger-soft:#fcebeb; --ok:#27500a; --ok-soft:#eaf3de;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  a{color:var(--brand)}
+  .demo-ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;
+    padding:6px 12px;font-weight:600}
+  .login-gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;
+    justify-content:center;z-index:100;padding:20px}
+  .login-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:360px;width:100%}
+  .login-box input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px;margin-top:14px}
+  .lg-err{color:var(--danger);font-size:13px;margin-top:6px}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--brand)}
+  .whoami{font-size:13px;color:var(--sub)}
+  .whoami b{color:var(--ink)}
+  nav.tabs{display:flex;gap:4px;padding:10px 22px 0;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.tabs button{border:none;background:none;font:inherit;padding:9px 16px;cursor:pointer;
+    color:var(--sub);border-bottom:2px solid transparent;border-radius:6px 6px 0 0}
+  nav.tabs button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  main{max-width:1080px;margin:0 auto;padding:22px}
+  .notice{background:#eef4fb;border:1px solid #cfe0f2;color:#1b3a5b;border-radius:var(--radius);
+    padding:11px 14px;font-size:13px;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start}
+  .notice .ico{font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .kpi .n{font-size:26px;font-weight:700;letter-spacing:.5px}
+  .kpi .l{font-size:12px;color:var(--sub);margin-top:2px}
+  .kpi.flag .n{color:var(--warn)}
+  .kpi.wait .n{color:var(--brand)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:var(--card);border-radius:20px;
+    padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;color:var(--sub)}
+  .filters button.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .btn{border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:disabled{background:#b9c6c1;cursor:not-allowed}
+  .btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn.sm{padding:6px 12px;font-size:13px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;padding:11px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+  th{background:#fafbfc;color:var(--sub);font-weight:600;font-size:12px;letter-spacing:.3px}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;color:var(--sub)}
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600}
+  .b-ans{background:#eef2f6;color:#5b6675}
+  .b-none{background:var(--ok-soft);color:var(--ok)}
+  .b-flag{background:var(--warn-soft);color:var(--warn)}
+  .b-appr{background:var(--brand-soft);color:var(--brand)}
+  .muted{color:var(--sub);font-size:13px}
+  .foot-note{font-size:12px;color:var(--sub);margin-top:14px}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(20,28,38,.45);display:none;align-items:center;
+    justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:var(--card);border-radius:14px;max-width:560px;width:100%;padding:22px;
+    max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 4px}
+  .emp{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .emp .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .emp code{background:#f1f3f5;padding:2px 8px;border-radius:6px;font-size:13px}
+  .score{font-size:13px;color:var(--warn);font-weight:600}
+  .plans{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .plan-btn{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;
+    font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .plan-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .plan-btn .pl{font-weight:600;display:block}
+  .plan-btn .ps{color:var(--sub);font-size:11px}
+  .badge-free{display:inline-block;background:var(--ok-soft);color:var(--ok);font-size:11px;
+    font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px}
+  .checklist{margin:14px 0 6px;display:flex;flex-direction:column;gap:8px}
+  .chk{display:flex;gap:9px;align-items:flex-start;font-size:13px;background:#fafbfc;
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px;cursor:pointer}
+  .chk input{margin-top:3px}
+  .modal-actions{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+  /* settings */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .field{margin-top:16px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .field .hint{font-weight:400;color:var(--sub);font-size:12px}
+  .field input,.field select{width:100%;padding:9px 11px;border:1px solid var(--line);
+    border-radius:8px;font:inherit;font-size:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);
+    color:#fff;padding:11px 20px;border-radius:24px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .hide{display:none}
+  /* ---- UI polish：サクサク感・直感操作 ---- */
+  nav.tabs{position:sticky;top:0;z-index:30}
+  .btn{transition:background .15s,border-color .15s,transform .06s}
+  .btn:active{transform:scale(.97)}
+  .kpi{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .kpi:hover{border-color:var(--brand)}
+  .kpi.active{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+  tbody tr{transition:background .12s}
+  tbody tr:hover td{background:#f6f8f9}
+  tr.clickable{cursor:pointer}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .overlay.show .modal{animation:pop .16s ease}
+  .search{position:relative;flex:1;min-width:180px;max-width:300px}
+  .search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:20px;font:inherit;font-size:13px;background:var(--card)}
+  .search::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.55}
+  .filters button{transition:background .15s,border-color .15s}
+  .audit-table td{font-size:13px}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}th.hcol,td.hcol{display:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="demo-ribbon">デモ版：サンプルデータです（実在の個人情報は含みません）</div>
+
+<div id="loginGate" class="login-gate">
+  <div class="login-box">
+    <div class="brand"><span class="dot"></span>実施者ダッシュボード</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">実施者・実施事務従事者のみアクセスできます。</p>
+    <input id="lgInput" type="password" placeholder="パスコード" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="lgErr" class="lg-err hide">パスコードが違います</div>
+    <button class="btn primary" style="width:100%;margin-top:14px" onclick="doLogin()">ログイン</button>
+    <p class="muted" style="font-size:12px;margin-top:14px">デモ用パスコード：<b>1234</b>（本番はサーバー側の認証に置き換えます）</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="brand"><span class="dot"></span>ストレスチェック 実施者ダッシュボード</div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="whoami" id="whoami">実施者（医師・保健師等）：<b>山田 太郎 医師</b>／外部実施者対応・実施事務従事者のみ閲覧可</div>
+    <button class="btn ghost sm" onclick="logout()">ログアウト</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button id="tab-dash" class="active" onclick="showTab('dash')">ダッシュボード</button>
+  <button id="tab-set" onclick="showTab('set')">窓口設定（A/B/Cプラン）</button>
+  <button id="tab-audit" onclick="showTab('audit')">監査ログ</button>
+  <button id="tab-iv" onclick="showTab('iv')">面接管理 <span id="ivBadge" class="badge b-flag hide" style="font-size:10px">!</span></button>
+</nav>
+
+<!-- ============ DASHBOARD ============ -->
+<main id="view-dash">
+  <div class="notice">
+    <span class="ico">🔒</span>
+    <span>この画面はストレスチェックの<b>実施者・実施事務従事者専用</b>です。従業員名は表示せず匿名コードで管理し、個人結果を人事権者に共有しません（労働安全衛生法・個人情報保護法／<b>小規模事業場ストレスチェック制度実施マニュアル(2026)</b>に準拠）。</span>
+  </div>
+
+  <div id="guideCard" class="guide hide">
+    <button class="gx" onclick="dismissGuide('doc')" aria-label="閉じる">×</button>
+    <b class="gt">はじめての方へ（この画面はアサイン産業医＝実施者用です）</b>
+    <ol>
+      <li>月1回、「<b>月次まとめ確認（最短）</b>」ボタン → 高ストレス者一覧を1画面で確認 → 1クリック承認</li>
+      <li>面接の申出は「<b>面接管理</b>」タブで対応（申出から1か月以内。報告書の下書きも自動生成）</li>
+      <li>操作はすべて<b>監査ログ</b>に自動記録されます（あなたの関与の証明になります）</li>
+    </ol>
+  </div>
+  <div id="todo" class="todo hide"></div>
+
+  <div class="kpis">
+    <div class="kpi" data-f="all" onclick="setFilter('all')" title="クリックで全件表示"><div class="n" id="k-total">20,000</div><div class="l">登録企業数</div></div>
+    <div class="kpi" data-f="all" onclick="setFilter('all')"><div class="n" id="k-done">18,420</div><div class="l">回答完了</div></div>
+    <div class="kpi wait" data-f="none" onclick="setFilter('none')" title="クリックで絞り込み"><div class="n" id="k-wait">—</div><div class="l">承認待ち（該当者なし）</div></div>
+    <div class="kpi flag" data-f="flag" onclick="setFilter('flag')" title="クリックで絞り込み"><div class="n" id="k-flag">—</div><div class="l">要確認（高ストレス者あり）</div></div>
+  </div>
+
+  <div class="bar">
+    <div class="search"><input id="q" placeholder="会社名・IDで検索" oninput="setQuery(this.value)"></div>
+    <div class="filters">
+      <button class="on" data-f="all" onclick="setFilter('all')">すべて</button>
+      <button data-f="flag" onclick="setFilter('flag')">要確認のみ</button>
+      <button data-f="none" onclick="setFilter('none')">承認待ちのみ</button>
+      <button data-f="approved" onclick="setFilter('approved')">承認済み</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" onclick="exportCSV()">CSV出力</button>
+      <div style="display:flex;gap:8px">
+      <button class="btn ghost" id="bulkBtn" onclick="openBulkApprove()">該当者なしのみ一括承認</button>
+      <button class="btn primary" id="monthlyBtn" onclick="openMonthly()">月次まとめ確認（最短）</button>
+    </div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>企業</th><th class="hcol">従業員数</th><th>ステータス</th><th class="hcol">高ストレス者</th><th style="text-align:right">操作</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="foot-note">※ 表示は全2万社のうち代表サンプルです。「該当者なし」は内容を開かずに一括承認、「要確認」だけ開いて確認します。承認は実施者の関与記録として保存されます。</p>
+  <p class="foot-note"><a href="home.html">ホーム</a>　｜　<a href="manual.html">操作マニュアル</a>　｜　<a href="faq.html">FAQ・問い合わせ</a>　｜　<a href="register.html">企業登録フォーム</a>　｜　<a href="plans.html">料金プラン</a></p>
+</main>
+
+<!-- ============ SETTINGS ============ -->
+<main id="view-set" class="hide">
+  <div class="notice">
+    <span class="ico">↗</span>
+    <span>面談を希望した従業員を、各プランの<b>予約URL</b>へ誘導します。URLには結果データを載せず、本人が同意して自分で予約する形にすることで個人情報の第三者提供に当たらない設計です。</span>
+  </div>
+
+  <div class="card">
+    <h2>実施者（承認する人）</h2>
+    <p class="muted">50人未満は産業医の選任義務がないため、医師・保健師等の<b>外部実施者</b>も指定できます（マニュアル準拠）。承認時にこの名前で確認記録が残ります。</p>
+    <div class="field">
+      <label>氏名</label>
+      <input id="s-impl-name" placeholder="例：山田 太郎">
+    </div>
+    <div class="field">
+      <label>資格</label>
+      <select id="s-impl-q">
+        <option>医師</option><option>保健師</option><option>看護師</option>
+        <option>精神保健福祉士</option><option>公認心理師</option><option>歯科医師</option>
+      </select>
+    </div>
+    <div style="margin-top:20px"><button class="btn primary" onclick="saveSettings()">実施者を保存</button></div>
+  </div>
+
+  <div class="card">
+    <h2>A/B/Cプランの出口先URL</h2>
+    <p class="muted">3つの窓口の予約ページURLと表示名を設定します。空欄のプランはボタンに出ません。</p>
+
+    <div class="field">
+      <label>プランA：産業医（医師の面接指導）<span class="hint"> ／ 高ストレス者の法定「面接指導」に対応</span></label>
+      <input id="s-a-label" placeholder="表示名（例：産業医オンライン面談）">
+      <input id="s-a-url" placeholder="https://... 予約URL" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label>プランB：カウンセラー <span class="hint"> ／ 任意の相談窓口</span></label>
+      <input id="s-b-label" placeholder="表示名（例：メンタル相談 B社）">
+      <input id="s-b-url" placeholder="https://... 予約URL" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label>プランC：カウンセラー <span class="hint"> ／ 任意の相談窓口</span></label>
+      <input id="s-c-label" placeholder="表示名（例：オンラインカウンセリング C社）">
+      <input id="s-c-url" placeholder="https://... 予約URL" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="s-chiiki-on" style="width:auto;margin-right:6px;vertical-align:middle">地域産業保健センター（無料・医師面接）を案内に含める<span class="hint"> ／ 50人未満は医師の面接指導を無料で依頼可（マニュアル推奨）</span></label>
+      <input id="s-chiiki-url" placeholder="お近くの地域産業保健センターの予約・連絡先URL" style="margin-top:8px">
+    </div>
+    <div class="field">
+      <label>初期表示のプラン<span class="hint"> ／ 企業・本人が変更可</span></label>
+      <select id="s-default">
+        <option value="A">プランA（産業医）</option>
+        <option value="B">プランB</option>
+        <option value="C">プランC</option>
+      </select>
+    </div>
+    <div style="margin-top:20px"><button class="btn primary" onclick="saveSettings()">設定を保存</button></div>
+  </div>
+  <div class="card">
+    <h2>コンプライアンス・メモ</h2>
+    <p class="muted" style="margin:0">
+      ・面談の「申出」自体が結果提供への同意とみなされます（労働安全衛生法66条の10）。<br>
+      ・法定の面接指導（プランA＝医師）の委託は、法令に基づく情報提供として個人情報保護法27条の第三者提供制限の例外に当たります。<br>
+      ・プランB/C（任意カウンセリング）は法定委託ではないため、本人が自分で予約する導線にして結果データは渡しません。<br>
+      ・50人未満は産業医の選任義務がなく、実施者は医師・保健師等（外部可）。高ストレス者の医師面接は<b>地域産業保健センターに無料で依頼</b>できます（小規模事業場ストレスチェック制度実施マニュアル）。<br>
+      ・承認時に実施者の確認記録（氏名・確認日・確認項目）を残し、実施者の関与要件を担保します。
+    </p>
+  </div>
+</main>
+
+<!-- ============ AUDIT LOG ============ -->
+<main id="view-audit" class="hide">
+  <div class="notice">
+    <span class="ico">📋</span>
+    <span>承認・ログイン等の<b>操作記録（監査証跡）</b>です。実施者の関与を事後に証明できます。本番環境では改ざん防止のためサーバー側に保全します。</span>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2>操作記録（最新500件）</h2>
+      <button class="btn ghost" onclick="exportAuditCSV()">CSV出力</button>
+    </div>
+    <table class="audit-table" style="margin-top:12px">
+      <thead><tr><th>日時</th><th>操作</th><th>対象</th><th>実施者</th></tr></thead>
+      <tbody id="auditRows"></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- ============ INTERVIEW MANAGEMENT ============ -->
+<main id="view-iv" class="hide">
+  <div class="notice">
+    <span class="ico">🗓</span>
+    <span>面接指導の<b>対応状況を追跡</b>します。法令上、<b>申出から概ね1か月以内</b>の実施が必要です。「面接未対応 0」を維持してください。ステータス変更は監査ログに記録されます。</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="n" id="iv-total">0</div><div class="l">面接申出（累計）</div></div>
+    <div class="kpi flag"><div class="n" id="iv-open">0</div><div class="l">未対応（実施前）</div></div>
+    <div class="kpi flag"><div class="n" id="iv-over">0</div><div class="l">期限超過</div></div>
+    <div class="kpi wait"><div class="n" id="iv-done">0</div><div class="l">完了</div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="margin:0;font-size:16px">面接申出者の一覧</h2>
+      <button class="btn ghost" onclick="exportIvCSV()">CSV出力</button>
+    </div>
+    <div style="overflow-x:auto;margin-top:12px">
+    <table><thead><tr><th>ID</th><th>会社</th><th>申出日</th><th>期限（残り）</th><th>ステータス</th><th>報告書</th></tr></thead>
+      <tbody id="ivRows"></tbody></table>
+    </div>
+    <p class="foot-note">※ ステータス：申出済み → 日程調整中 → 予約確定 → 実施済み → 報告書作成中 → 医師意見作成済み → 企業提出済み → 完了（／キャンセル）。「実施済み」以降は期限管理の対象外になります。</p>
+  </div>
+</main>
+
+<!-- ============ MODAL ============ -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- モックデータ生成 ----------
+const NAMES = ['みらい商会','あおぞら工務店','さくら物流','ひかり歯科','大和フーズ','グリーン美容室',
+  'つばさ運輸','やまと不動産','こだま印刷','はやて設計','しおん薬局','ゆめの介護サービス',
+  'あかね電機','くすのき農園','なぎさカフェ','ほしぞら塾','わかば清掃','みやび呉服',
+  'せせらぎ温泉','こもれび保育園','はなみずき治療院','あさひ製菓','とうげ建材','うみかぜ水産'];
+let seed=7; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+function empCode(i,j){return 'EMP-'+String(i*13+j+41).padStart(4,'0');}
+const COMPANIES = NAMES.map((nm,i)=>{
+  const emp = 3 + Math.floor(rnd()*rnd()*30);          // 大半が数名、一部やや多め
+  const r = rnd();
+  let status, hs=[];
+  if(r<0.14){status='answering';}
+  else if(r<0.30){                                     // 要確認：高ストレス者あり
+    status='done_flag';
+    const n = 1 + Math.floor(rnd()*2);
+    for(let j=0;j<n;j++) hs.push({code:empCode(i,j), score:78+Math.floor(rnd()*15)});
+  } else {status='done_none';}
+  return {id:'C-'+(10200+i), name:'株式会社'+nm, emp, status, hs};
+});
+
+let filter='all';
+// ---------- 実データ（申込フォーム経由のデモ受検）を統合 ----------
+function getLS(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return[];}}
+function approvals(){try{return JSON.parse(localStorage.getItem('scd_approvals'))||{};}catch(e){return{};}}
+function realCompanies(){
+  const res=getLS('scd_results'), ap=approvals();
+  return getLS('scd_registrations').map((e,i)=>{
+    const rs=res.filter(r=>r.token===e.token);
+    const hs=rs.filter(r=>r.high).map(r=>({code:r.code,score:r.B,eid:r.eid||'',applied:!!r.applied}));
+    const id='R-'+(e.token||i);
+    let status;
+    if(ap[id]) status='approved';
+    else if(e.status<3 || rs.length<e.emp) status='answering';
+    else status=hs.length?'done_flag':'done_none';
+    const c={id,name:e.name,emp:e.emp,status,hs,real:true};
+    if(ap[id]){c.approvedBy=ap[id].by;c.approvedAt=ap[id].at;}
+    return c;
+  });
+}
+let ALL=[];
+function refreshAll(){ALL=[...realCompanies(),...COMPANIES];}
+function markApproved(c){
+  if(c.real){const ap=approvals();ap[c.id]={by:implName(),at:today()};localStorage.setItem('scd_approvals',JSON.stringify(ap));}
+  else{c.status='approved';c.approvedBy=implName();c.approvedAt=today();}
+  audit('承認',c.name+'（'+c.id+'）');
+}
+// ---------- 監査証跡（操作記録） ----------
+function audit(action,target){
+  const a=getLS('scd_audit');
+  a.unshift({ts:new Date().toLocaleString('ja-JP'),action,target,by:implName()});
+  localStorage.setItem('scd_audit',JSON.stringify(a.slice(0,500)));
+}
+function renderAudit(){
+  const a=getLS('scd_audit'), tb=document.getElementById('auditRows');
+  tb.innerHTML=a.length?a.map(e=>`<tr><td>${esc(e.ts)}</td><td>${esc(e.action)}</td><td>${esc(e.target)}</td><td>${esc(e.by)}</td></tr>`).join('')
+    :'<tr><td colspan="4" class="muted" style="text-align:center;padding:20px">まだ記録はありません</td></tr>';
+}
+function exportAuditCSV(){
+  const head=['日時','操作','対象','実施者'];
+  const rows=getLS('scd_audit').map(e=>[e.ts,e.action,e.target,e.by]);
+  const cell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv='﻿'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='audit_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+  toast('監査ログCSVを出力しました');
+}
+// ---------- 汎用ヘルパー（HTMLエスケープ・URL検証）----------
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function safeUrl(u){u=String(u||'').trim(); if(!u) return ''; if(/^https?:\/\//i.test(u)) return u; if(/^[a-z][a-z0-9+.\-]*:/i.test(u)) return ''; return 'https://'+u;}
+// ---------- 実施者・日付ヘルパー ----------
+function implName(){const s=getSettings(); const nm=(s.implName&&s.implName.trim())||'山田 太郎'; const q=s.implQ||'医師'; return nm+' '+q;}
+function today(){const d=new Date();return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();}
+function refreshHeader(){document.getElementById('whoami').innerHTML=
+  '実施者（医師・保健師等）：<b>'+esc(implName())+'</b>／外部実施者対応・実施事務従事者のみ閲覧可';}
+function updChk(cid,okId){
+  const boxes=[...document.querySelectorAll('#'+cid+' input[type=checkbox]')];
+  document.getElementById(okId).disabled = !(boxes.length && boxes.every(b=>b.checked));
+}
+
+const STAT = {
+  answering:{cls:'b-ans',txt:'回答中'},
+  done_none:{cls:'b-none',txt:'完了・該当者なし'},
+  done_flag:{cls:'b-flag',txt:'完了・要確認'},
+  approved:{cls:'b-appr',txt:'承認済み'}
+};
+
+let query='';
+function setQuery(v){query=v.trim().toLowerCase();render();}
+function matches(c){
+  if(query && !(c.name.toLowerCase().includes(query)||String(c.id).toLowerCase().includes(query))) return false;
+  if(filter==='all') return true;
+  if(filter==='flag') return c.status==='done_flag';
+  if(filter==='none') return c.status==='done_none';
+  if(filter==='approved') return c.status==='approved';
+}
+function render(){
+  const tb=document.getElementById('rows'); tb.innerHTML='';
+  refreshAll();
+  const list=ALL.filter(matches);
+  if(!list.length){
+    tb.innerHTML='<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">該当する企業はありません</td></tr>';
+    updateKpis(); return;
+  }
+  list.forEach(c=>{
+    const s=STAT[c.status];
+    const tr=document.createElement('tr');
+    let action='';
+    if(c.status==='done_none') action=`<button class="btn primary sm" onclick="approve('${c.id}')">承認</button>`;
+    else if(c.status==='done_flag') action=`<button class="btn ghost sm" onclick="openCompany('${c.id}')">確認する</button>`;
+    else if(c.status==='approved') action=`<span class="muted" title="実施者確認：${esc(c.approvedBy||'')}">✓ ${esc(c.approvedAt||'完了')}</span>`;
+    else action=`<span class="muted">—</span>`;
+    tr.innerHTML=`<td>${esc(c.name)}${c.real?' <span class="badge b-ans" style="font-size:10px">申込データ</span>':''}<div class="muted" style="font-size:11px">${esc(c.id)}</div></td>
+      <td class="num hcol">${c.emp}名</td>
+      <td><span class="badge ${s.cls}">${s.txt}</span></td>
+      <td class="hcol">${c.hs.length?`<span class="score">${c.hs.length}名</span>`:'<span class="muted">0名</span>'}</td>
+      <td style="text-align:right">${action}</td>`;
+    if(c.status==='done_flag'){
+      tr.classList.add('clickable');
+      tr.onclick=e=>{if(e.target.closest('button'))return; openCompany(c.id);};
+    }
+    tb.appendChild(tr);
+  });
+  updateKpis();
+}
+function updateKpis(){
+  const wait=ALL.filter(c=>c.status==='done_none').length;
+  const flag=ALL.filter(c=>c.status==='done_flag').length;
+  document.getElementById('k-wait').textContent=wait;
+  document.getElementById('k-flag').textContent=flag;
+  document.getElementById('bulkBtn').disabled = wait===0;
+  renderDocTodo(wait,flag);
+}
+function initGuide(k){if(!localStorage.getItem('scd_guide_'+k))document.getElementById('guideCard').classList.remove('hide');}
+function dismissGuide(k){localStorage.setItem('scd_guide_'+k,'1');document.getElementById('guideCard').classList.add('hide');}
+function renderDocTodo(wait,flag){
+  const t=document.getElementById('todo'); if(!t)return;
+  const now=Date.now(); let over=0,open=0;
+  ivList().forEach(({r})=>{const st=r.istatus||'申出済み';
+    if(IV_OPEN.includes(st)){open++; if(now>ivAppliedAt(r)+IV_DAYS*86400000)over++;}});
+  let cls='',msg='',act='';
+  if(over>0){cls='warn';msg='面接の期限超過が '+over+' 件あります。最優先で対応してください';
+    act='<button class="btn sm" onclick="showTab(\'iv\')">面接管理を開く</button>';}
+  else if(wait+flag>0){msg='今月の確認対象が '+(wait+flag)+' 社あります。1画面でまとめて承認できます';
+    act='<button class="btn sm" onclick="openMonthly()">月次まとめ確認</button>';}
+  else if(open>0){msg='対応中の面接が '+open+' 件あります。進んだら状況を更新してください';
+    act='<button class="btn sm" onclick="showTab(\'iv\')">面接管理を開く</button>';}
+  else{cls='ok';msg='今やることはありません ✓（すべて承認・対応済み）';}
+  t.className='todo '+cls;
+  t.innerHTML='<span class="tl">今やること</span><span class="tt">'+msg+'</span>'+act;
+}
+function setFilter(f){filter=f;
+  document.querySelectorAll('.filters button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  document.querySelectorAll('.kpi').forEach(k=>k.classList.toggle('active',k.dataset.f===f&&f!=='all'));
+  render();
+}
+function approve(id){const c=ALL.find(x=>x.id===id); if(c){markApproved(c); render(); toast(c.name+' を承認しました');}}
+function approveRec(id){const c=ALL.find(x=>x.id===id); if(c){markApproved(c); render(); toast(c.name+' を承認しました（確認記録つき）');}}
+
+// ---------- 一括承認（実施者の確認記録つき）----------
+function openBulkApprove(){
+  refreshAll();
+  const n=ALL.filter(c=>c.status==='done_none').length;
+  if(!n) return;
+  document.getElementById('modalBody').innerHTML=`
+    <h3>該当者なしを一括承認</h3>
+    <div class="muted">高ストレス者がいない <b>${n}社</b> を、実施者の確認記録つきでまとめて承認します。</div>
+    <div class="checklist" id="bulkChk">
+      <label class="chk"><input type="checkbox" onchange="updChk('bulkChk','bulkOk')"> 使用した調査票・高ストレスの評価基準が適切であることを確認した</label>
+      <label class="chk"><input type="checkbox" onchange="updChk('bulkChk','bulkOk')"> 対象各社の判定結果に高ストレス者がいないことを確認した</label>
+    </div>
+    <div class="muted" style="font-size:12px">実施者：${esc(implName())}／確認日：${today()}</div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">キャンセル</button>
+      <button class="btn primary" id="bulkOk" disabled onclick="doBulkApprove()">${n}社を承認</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function doBulkApprove(){
+  let n=0;
+  ALL.forEach(c=>{if(c.status==='done_none'){markApproved(c);n++;}});
+  closeModal(); render(); toast(`${n}社を一括承認しました（実施者確認記録つき）`);
+}
+
+// ---------- 月次まとめ確認（産業医の作業を1画面・1承認に集約） ----------
+function openMonthly(){
+  refreshAll();
+  const none=ALL.filter(c=>c.status==='done_none');
+  const flags=ALL.filter(c=>c.status==='done_flag');
+  if(!none.length && !flags.length){toast('承認待ち・要確認はありません');return;}
+  const people=flags.flatMap(c=>c.hs.map(h=>({company:c.name,code:h.code,score:h.score,eid:h.eid||'',applied:!!h.applied})))
+    .sort((a,b)=>(b.applied-a.applied)||(b.score-a.score));
+  const rows=people.map(p=>`<tr><td><code>${esc(p.eid||p.code)}</code></td><td>${esc(p.company)}</td>
+    <td class="num">${esc(p.score)}</td><td>${p.score>=77?'基準㋐（B77点以上）':'基準㋑（A+C合算）'}</td>
+    <td>${p.applied?'<span class="badge b-flag">申出あり</span>':'<span class="muted">—</span>'}</td></tr>`).join('');
+  document.getElementById('modalBody').innerHTML=`
+    <h3>月次まとめ確認</h3>
+    <div class="muted">今月の確認対象をこの1画面に集約しています。内容を確認し、最後に1回だけ承認してください。</div>
+    <div class="notice" style="margin:14px 0">
+      <span class="ico">✓</span><span>該当者なし <b>${none.length}社</b>／要確認 <b>${flags.length}社</b>（高ストレス者 <b>${people.length}名</b>・得点順）。判定は厚労省標準の数値基準による自動判定です。</span>
+    </div>
+    ${(()=>{const an=getLS('scd_results').filter(r=>r.anomaly);
+      return an.length?`<div class="notice" style="margin:0 0 14px;background:var(--warn-soft);border-color:#f2e2c6;color:var(--warn)">
+        <span class="ico">⚠</span><span><b>例外確認 ${an.length}件：全問同一回答</b>のため判定の信頼性に注意 — ${an.map(r=>esc((r.eid||r.code)+'（'+r.company+'）')).join('、')}</span></div>`:'';})()}
+    ${people.length?`<div style="max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px">
+      <table><thead><tr><th>ID／匿名コード</th><th>会社</th><th>B得点</th><th>判定根拠</th><th>面接申出</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`:''}
+    <div class="checklist" id="moChk">
+      <label class="chk"><input type="checkbox" onchange="updChk('moChk','moOk')"> 調査票・高ストレスの数値基準（実施規程で定めたもの）が適切であることを確認した</label>
+      <label class="chk"><input type="checkbox" onchange="updChk('moChk','moOk')"> 高ストレス者の一覧（上表）を実施者として確認した</label>
+      <label class="chk"><input type="checkbox" onchange="updChk('moChk','moOk')"> 該当者への結果通知・面接指導の案内方法を確認した</label>
+    </div>
+    <div class="muted" style="font-size:12px">実施者：${esc(implName())}／確認日：${today()}</div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">キャンセル</button>
+      <button class="btn primary" id="moOk" disabled onclick="doMonthly()">${none.length+flags.length}社をまとめて承認</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function doMonthly(){
+  refreshAll();
+  const targets=ALL.filter(c=>c.status==='done_none'||c.status==='done_flag');
+  targets.forEach(markApproved);
+  audit('月次まとめ承認',`${targets.length}社（高ストレス者一覧を確認のうえ承認）`);
+  closeModal(); render();
+  toast(`${targets.length}社をまとめて承認しました（確認記録つき）`);
+}
+
+// ---------- 企業詳細（要確認）----------
+function openCompany(id){
+  const c=ALL.find(x=>x.id===id); if(!c) return;
+  const s=getSettings();
+  const raw=[];
+  if(s.aUrl) raw.push({k:'A',label:s.aLabel||'産業医 面接指導',url:s.aUrl});
+  if(s.bUrl) raw.push({k:'B',label:s.bLabel||'カウンセラー B',url:s.bUrl});
+  if(s.cUrl) raw.push({k:'C',label:s.cLabel||'カウンセラー C',url:s.cUrl});
+  if(s.chiikiOn && s.chiikiUrl) raw.push({k:'公',label:'地域産業保健センター',url:s.chiikiUrl,free:true});
+  const plans = raw.map(p=>({k:p.k,label:p.label,free:p.free,url:safeUrl(p.url)})).filter(p=>p.url);
+  window.__plans = plans;
+  const btns = plans.length
+    ? plans.map((p,i)=>`<button class="plan-btn" onclick="goPlanIdx(${i})">
+        <span class="pl">プラン${p.k}：${esc(p.label)}${p.free?'<span class="badge-free">無料</span>':''}</span>
+        <span class="ps">予約ページを開く ↗</span></button>`).join('')
+    : '<span class="muted">窓口URLが未設定です。「窓口設定」タブで登録してください。</span>';
+  const empHtml=c.hs.map(e=>`
+    <div class="emp">
+      <div class="row1"><code>${esc(e.eid||e.code)}</code>${e.applied?'<span class="badge b-flag">面接申出あり</span>':''}<span class="score">高ストレス（得点 ${esc(e.score)}）</span></div>
+      <div class="muted" style="font-size:12px;margin-top:4px">本人が面談を希望した場合のみ、下の窓口へ案内します。</div>
+      <div class="plans">${btns}</div>
+    </div>`).join('');
+  document.getElementById('modalBody').innerHTML=`
+    <h3>${esc(c.name)}</h3>
+    <div class="muted">${esc(c.id)}／高ストレス者 ${c.hs.length}名（匿名表示）</div>
+    <div class="notice" style="margin:14px 0">
+      <span class="ico">ⓘ</span><span>面談を「受ける／受けない」は<b>本人が選択</b>します。案内URLに結果データは含めません。</span>
+    </div>
+    ${empHtml}
+    <div class="checklist" id="coChk">
+      <label class="chk"><input type="checkbox" onchange="updChk('coChk','coOk')"> 高ストレス者の判定結果を実施者として確認した</label>
+      <label class="chk"><input type="checkbox" onchange="updChk('coChk','coOk')"> 面接指導の要否・案内方法を確認した</label>
+    </div>
+    <div class="muted" style="font-size:12px">実施者：${esc(implName())}／確認日：${today()}</div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn primary" id="coOk" disabled onclick="approveRec('${c.id}');closeModal();">確認済みとして承認</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function goPlanIdx(i){const p=(window.__plans||[])[i]; if(p) goPlan(p.url,p.label);}
+function goPlan(url,label){const u=safeUrl(url); if(!u){toast('URLが正しくありません');return;} window.open(u,'_blank','noopener'); toast(label+' の予約ページを開きました');}
+function closeModal(){document.getElementById('overlay').classList.remove('show');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ---------- 設定（localStorage）----------
+const KEY='scd_settings';
+function getSettings(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return{};}}
+function loadSettings(){
+  const s=getSettings();
+  s.aLabel!=null&&(sa_label.value=s.aLabel); s.aUrl!=null&&(sa_url.value=s.aUrl);
+  s.bLabel!=null&&(sb_label.value=s.bLabel); s.bUrl!=null&&(sb_url.value=s.bUrl);
+  s.cLabel!=null&&(sc_label.value=s.cLabel); s.cUrl!=null&&(sc_url.value=s.cUrl);
+  s.def&&(sdef.value=s.def);
+  s.implName!=null&&(simpl_name.value=s.implName); s.implQ&&(simpl_q.value=s.implQ);
+  schiiki_on.checked=!!s.chiikiOn; s.chiikiUrl!=null&&(schiiki_url.value=s.chiikiUrl);
+}
+function saveSettings(){
+  const s={aLabel:sa_label.value.trim(),aUrl:sa_url.value.trim(),
+    bLabel:sb_label.value.trim(),bUrl:sb_url.value.trim(),
+    cLabel:sc_label.value.trim(),cUrl:sc_url.value.trim(),def:sdef.value,
+    implName:simpl_name.value.trim(),implQ:simpl_q.value,
+    chiikiOn:schiiki_on.checked,chiikiUrl:schiiki_url.value.trim()};
+  localStorage.setItem(KEY,JSON.stringify(s));
+  refreshHeader();
+  toast('設定を保存しました');
+}
+// 要素参照（idからショートハンド）
+const sa_label=document.getElementById('s-a-label'), sa_url=document.getElementById('s-a-url'),
+  sb_label=document.getElementById('s-b-label'), sb_url=document.getElementById('s-b-url'),
+  sc_label=document.getElementById('s-c-label'), sc_url=document.getElementById('s-c-url'),
+  sdef=document.getElementById('s-default'),
+  simpl_name=document.getElementById('s-impl-name'), simpl_q=document.getElementById('s-impl-q'),
+  schiiki_on=document.getElementById('s-chiiki-on'), schiiki_url=document.getElementById('s-chiiki-url');
+
+function showTab(t){
+  ['dash','set','audit','iv'].forEach(k=>{
+    document.getElementById('view-'+k).classList.toggle('hide',t!==k);
+    document.getElementById('tab-'+k).classList.toggle('active',t===k);
+  });
+  if(t==='audit') renderAudit();
+  if(t==='iv') renderInterviews();
+}
+
+// ---------- 面接対応管理（申出から30日以内・法令対応） ----------
+const IV_STATUSES=['申出済み','日程調整中','予約確定','実施済み','報告書作成中','医師意見作成済み','企業提出済み','完了','キャンセル'];
+const IV_OPEN=['申出済み','日程調整中','予約確定'];   // 未実施＝期限管理の対象
+const IV_DAYS=30;
+function ivAppliedAt(r){ if(r.appliedAt) return r.appliedAt; const t=Date.parse(r.date); return isNaN(t)?Date.now():t; }
+function ivList(){
+  const res=getLS('scd_results');
+  return res.map((r,idx)=>({r,idx})).filter(x=>x.r.high&&x.r.applied);
+}
+function renderInterviews(){
+  const list=ivList(), tb=document.getElementById('ivRows'), now=Date.now();
+  let open=0,over=0,done=0;
+  tb.innerHTML=list.length?list.map(({r,idx})=>{
+    const st=r.istatus||'申出済み';
+    const at=ivAppliedAt(r), due=at+IV_DAYS*86400000;
+    const left=Math.ceil((due-now)/86400000);
+    const isOpen=IV_OPEN.includes(st), isOver=isOpen&&left<0;
+    if(isOpen)open++; if(isOver)over++; if(st==='完了')done++;
+    const dueHtml=isOpen
+      ? (isOver?`<span class="badge b-flag">期限超過 ${-left}日</span>`
+               :`<span class="${left<=7?'score':'muted'}">残り${left}日</span>`)
+      : '<span class="muted">—</span>';
+    const opts=IV_STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('');
+    return `<tr${isOver?' style="background:#fdf1e3"':''}>
+      <td><code>${esc(r.eid||r.code)}</code></td><td>${esc(r.company)}</td>
+      <td class="num">${new Date(at).toLocaleDateString('ja-JP')}</td>
+      <td>${dueHtml}</td>
+      <td><select onchange="setIvStatus(${idx},this.value)" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px">${opts}</select></td>
+      <td><button class="btn ghost sm" onclick="openReport(${idx})">下書き</button></td></tr>`;
+  }).join('')
+  :'<tr><td colspan="6" class="muted" style="text-align:center;padding:20px">面接の申出はまだありません（高ストレス者数が0であることは正常条件ではありません — 受検の進捗もあわせて確認してください）</td></tr>';
+  document.getElementById('iv-total').textContent=list.length;
+  document.getElementById('iv-open').textContent=open;
+  document.getElementById('iv-over').textContent=over;
+  document.getElementById('iv-done').textContent=done;
+  document.getElementById('ivBadge').classList.toggle('hide',over===0);
+  if(Array.isArray(ALL)&&ALL.length)
+    renderDocTodo(ALL.filter(c=>c.status==='done_none').length,ALL.filter(c=>c.status==='done_flag').length);
+}
+function setIvStatus(idx,st){
+  const res=getLS('scd_results');
+  if(!res[idx])return;
+  const prev=res[idx].istatus||'申出済み';
+  res[idx].istatus=st;
+  localStorage.setItem('scd_results',JSON.stringify(res));
+  audit('面接ステータス変更',`${res[idx].eid||res[idx].code}（${res[idx].company}）：${prev} → ${st}`);
+  renderInterviews();
+  toast('ステータスを「'+st+'」に更新しました（記録済み）');
+}
+function exportIvCSV(){
+  const head=['ID','会社','申出日','期限','ステータス'];
+  const rows=ivList().map(({r})=>{
+    const at=ivAppliedAt(r);
+    return [r.eid||r.code,r.company,new Date(at).toLocaleDateString('ja-JP'),
+      new Date(at+IV_DAYS*86400000).toLocaleDateString('ja-JP'),r.istatus||'申出済み'];});
+  const cell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv='﻿'+[head,...rows].map(rr=>rr.map(cell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='interviews_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);
+  audit('CSV出力','面接一覧'); toast('面接一覧CSVを出力しました');
+}
+
+// ---------- 報告書・医師意見書の自動下書き（医師の事務作業を面接だけに） ----------
+function openReport(idx){
+  const r=getLS('scd_results')[idx]; if(!r) return;
+  const dt=new Date().toLocaleDateString('ja-JP');
+  const who=(r.eid||r.code)+'（'+r.company+'）';
+  const rep='面接指導 結果報告書\n\n実施日：'+dt+'\n対象者：'+who+'\n面接方法：（オンライン／対面）\n実施医師：'+implName()
+    +'\n\n【勤務の状況】\n\n【心理的な負担の状況】\n\n【その他の心身の状況】\n\n【総合所見】\n（例：現時点で就業に支障をきたす所見は認めない／経過観察が必要　等）\n\n【本人への指導内容】\n（例：セルフケアの助言、睡眠・生活習慣の助言、専門機関の受診勧奨　等）';
+  const op='就業上の措置に関する医師意見書\n\n対象者：'+who+'\n面接実施日：'+dt+'\n実施医師：'+implName()
+    +'\n\n【就業区分】\n□ 通常勤務でよい\n□ 就業制限が望ましい（労働時間の短縮・時間外労働の制限・作業の転換　等）\n□ 要休業\n\n【措置の内容・期間】\n\n【職場環境の改善に関する意見】\n\n【医療機関への受診配慮等】\n\n※労働安全衛生法第66条の10に基づく意見書';
+  document.getElementById('modalBody').innerHTML=`
+    <h3>報告書・意見書の下書き</h3>
+    <div class="muted">${esc(who)}／テンプレートから自動生成しました。必要箇所を書き換えてコピーしてください。</div>
+    <div style="margin-top:14px"><b style="font-size:14px">面接結果報告書</b>
+      <textarea id="repTa" style="width:100%;min-height:160px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 inherit;resize:vertical">${esc(rep)}</textarea>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="copyTa('repTa',event)">報告書をコピー</button></div>
+    <div style="margin-top:14px"><b style="font-size:14px">就業上の措置に関する医師意見書</b>
+      <textarea id="opTa" style="width:100%;min-height:160px;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:13px/1.6 inherit;resize:vertical">${esc(op)}</textarea>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="copyTa('opTa',event)">意見書をコピー</button></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">閉じる</button>
+      <button class="btn primary" onclick="setIvStatus(${idx},'報告書作成中');closeModal();">ステータスを「報告書作成中」へ</button>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  audit('報告書下書き生成',who);
+}
+function copyTa(id,ev){
+  const t=document.getElementById(id); t.select();
+  try{navigator.clipboard.writeText(t.value);}catch(e){try{document.execCommand('copy');}catch(_){}}
+  const b=ev.target,o=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=o,1500);
+}
+let toastT;
+function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2200);}
+
+function exportCSV(){
+  refreshAll();
+  const head=['会社ID','会社名','従業員数','ステータス','高ストレス者数','承認状態','実施者確認'];
+  const rows=ALL.map(c=>[c.id,c.name,c.emp,STAT[c.status].txt,c.hs.length,
+    (c.status==='approved'?'承認済み':'未承認'),(c.approvedBy?c.approvedBy+' '+(c.approvedAt||''):'')]);
+  const cell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv='﻿'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='stresscheck_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  toast('CSVを出力しました');
+}
+// ---------- 認証（パスコードは平文で持たずSHA-256ハッシュ照合／30分無操作で自動ログアウト） ----------
+const PASS_HASH='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+const IDLE_MS=30*60*1000;
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function touch(){sessionStorage.setItem('scd_last',Date.now());}
+async function doLogin(){
+  const v=document.getElementById('lgInput').value.trim();
+  if(await sha256(v)===PASS_HASH){
+    sessionStorage.setItem('scd_auth','1'); touch();
+    document.getElementById('loginGate').classList.add('hide');
+    document.getElementById('lgErr').classList.add('hide');
+    audit('ログイン','実施者ダッシュボード');
+  } else document.getElementById('lgErr').classList.remove('hide');
+}
+function logout(){audit('ログアウト','実施者ダッシュボード');sessionStorage.removeItem('scd_auth');location.reload();}
+['click','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>{if(sessionStorage.getItem('scd_auth'))touch();},{passive:true}));
+setInterval(()=>{if(sessionStorage.getItem('scd_auth')&&Date.now()-(+sessionStorage.getItem('scd_last')||0)>IDLE_MS){
+  sessionStorage.removeItem('scd_auth');location.reload();}},60000);
+
+// init
+if(sessionStorage.getItem('scd_auth')){
+  if(Date.now()-(+sessionStorage.getItem('scd_last')||0)>IDLE_MS) sessionStorage.removeItem('scd_auth');
+  else document.getElementById('loginGate').classList.add('hide');
+}
+refreshHeader(); loadSettings(); initGuide('doc'); render(); renderInterviews();
+</script>
+</body>
+</html>

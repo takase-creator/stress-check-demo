@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ストレスチェック 受検｜職業性ストレス簡易調査票</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;
+    --danger:#a32d2d;--danger-soft:#fcebeb;--ok:#27500a;--ok-soft:#eaf3de;--radius:10px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px;padding-bottom:80px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:680px;margin:0 auto;padding:22px 18px}
+  h1{font-size:21px;margin:0 0 4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .muted{color:var(--sub);font-size:13px}
+  .area-title{font-size:16px;font-weight:600;color:var(--brand);margin:26px 4px 8px}
+  .area-instr{font-size:13px;color:var(--sub);margin:0 4px 10px}
+  .cgroup{font-size:13px;font-weight:600;margin:14px 4px 6px;color:var(--ink)}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .q.unanswered{border-color:#e9d6bd}
+  .q-text{font-size:14px;margin-bottom:9px}
+  .q-text .no{color:var(--sub);font-size:12px;margin-right:6px}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+  .opt span{display:block;text-align:center;font-size:12px;padding:8px 4px;border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;background:#fafbfc;line-height:1.3}
+  .opt input:checked + span{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+  .btn{border:none;border-radius:8px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:disabled{background:#b9c6c1;cursor:not-allowed}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:20}
+  .bar .prog{font-size:13px;color:var(--sub)}
+  .bar .prog b{color:var(--ink)}
+  .track{height:6px;background:#eef1f4;border-radius:6px;overflow:hidden;flex:1;margin:0 12px;max-width:280px}
+  .track i{display:block;height:100%;background:var(--brand);width:0}
+  .badge-mode{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:20px;
+    padding:2px 10px;font-size:12px;font-weight:600}
+  /* result */
+  .result-hero{border-radius:12px;padding:20px;text-align:center;margin-bottom:16px}
+  .r-high{background:var(--warn-soft)}
+  .r-low{background:var(--ok-soft)}
+  .r-high .rt{color:var(--warn)} .r-low .rt{color:var(--ok)}
+  .rt{font-size:22px;font-weight:700;margin:4px 0}
+  .rrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .rrow:last-child{border-bottom:none}
+  .lvl{font-weight:600}
+  .plan-btn{display:block;border:1px solid var(--line);border-radius:8px;background:#fff;padding:11px 14px;
+    margin-top:8px;text-decoration:none;color:var(--ink);font-size:14px}
+  .plan-btn:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .plan-btn .free{display:inline-block;background:var(--ok-soft);color:var(--ok);font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px}
+  a{color:var(--brand)}
+  .hide{display:none}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：回答はこの端末内にのみ保存され、外部送信されません</div>
+<main>
+  <!-- ===== イントロ ===== -->
+  <div id="intro">
+    <h1>ストレスチェック</h1>
+    <p class="muted" id="introCompany"></p>
+    <div id="linkWarn" class="hide" style="background:var(--warn-soft);border:1px solid #f2e2c6;color:var(--warn);border-radius:10px;padding:11px 14px;font-size:13px;margin:0 0 12px"></div>
+    <div class="card">
+      <p>この調査は、あなたのストレスの状態を知り、セルフケアや必要な支援につなげるためのものです。<span id="modeLabel" class="badge-mode"></span></p>
+      <ul class="muted" style="padding-left:18px">
+        <li>所要時間：約5〜10分／途中の質問に「正解・不正解」はありません</li>
+        <li>結果は<b>ご本人にのみ表示</b>されます。会社（人事）には、ご本人の同意なく個人結果を提供しません</li>
+        <li>直感で、今のあなたに最も近いものを選んでください</li>
+      </ul>
+      <div id="idField" class="hide" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">あなたのID（会社から案内されたメールアドレス・電話番号・番号）</label>
+        <input id="empId" placeholder="例：taro@example.com" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px">
+        <div id="idErr" class="hide" style="color:var(--danger);font-size:13px;margin-top:6px">登録されていないIDです。表記をご確認のうえ、会社のご担当者にお問い合わせください。</div>
+        <p class="muted" style="margin:8px 0 0;font-size:12px">IDは「受検したかどうか」の確認にだけ使われます。<b>回答内容や結果が会社に表示されることはありません。</b></p>
+      </div>
+      <div style="margin-top:16px"><button class="btn primary" onclick="start()">受検をはじめる</button></div>
+    </div>
+  </div>
+
+  <!-- ===== 設問 ===== -->
+  <form id="survey" class="hide" onsubmit="return false"></form>
+
+  <!-- ===== 結果 ===== -->
+  <div id="result" class="hide"></div>
+</main>
+
+<!-- 進捗バー -->
+<div id="bar" class="bar hide">
+  <div class="prog"><b id="pDone">0</b>/<span id="pTotal">0</span></div>
+  <div class="track"><i id="pFill"></i></div>
+  <button class="btn primary" id="submitBtn" disabled onclick="submitSurvey()">結果を見る</button>
+</div>
+
+<script>
+// ---------- ヘルパー ----------
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function safeUrl(u){u=String(u||'').trim();if(!u)return'';if(/^https?:\/\//i.test(u))return u;if(/^[a-z][a-z0-9+.\-]*:/i.test(u))return'';return'https://'+u;}
+const qs=new URLSearchParams(location.search);
+const COMPANY=qs.get('name')||'';
+const CTOKEN=qs.get('c')||'demo';
+const MODE=qs.get('mode')==='80'?80:57;
+
+// ---------- 公式：職業性ストレス簡易調査票（57項目） ----------
+const A_OPTS=['そうだ','まあそうだ','ややちがう','ちがう'];
+const B_OPTS=['ほとんど<br>なかった','ときどき<br>あった','しばしば<br>あった','ほとんど<br>いつも'];
+const C_OPTS=['非常に','かなり','多少','全くない'];
+const D_OPTS=['満足','まあ満足','やや不満足','不満足'];
+const A_Q=['非常にたくさんの仕事をしなければならない','時間内に仕事が処理しきれない','一生懸命働かなければならない','かなり注意を集中する必要がある','高度の知識や技術が必要なむずかしい仕事だ','勤務時間中はいつも仕事のことを考えていなければならない','からだを大変よく使う仕事だ','自分のペースで仕事ができる','自分で仕事の順番・やり方を決めることができる','職場の仕事の方針に自分の意見を反映できる','自分の技能や知識を仕事で使うことが少ない','私の部署内で意見のくい違いがある','私の部署と他の部署とはうまが合わない','私の職場の雰囲気は友好的である','私の職場の作業環境（騒音、照明、温度、換気など）はよくない','仕事の内容は自分にあっている','働きがいのある仕事だ'];
+const B_Q=['活気がわいてくる','元気がいっぱいだ','生き生きする','怒りを感じる','内心腹立たしい','イライラしている','ひどく疲れた','へとへとだ','だるい','気がはりつめている','不安だ','落着かない','ゆううつだ','何をするのも面倒だ','物事に集中できない','気分が晴れない','仕事が手につかない','悲しいと感じる','めまいがする','体のふしぶしが痛む','頭が重かったり頭痛がする','首筋や肩がこる','腰が痛い','目が疲れる','動悸や息切れがする','胃腸の具合が悪い','食欲がない','便秘や下痢をする','よく眠れない'];
+const C_Q=['上司','職場の同僚','配偶者、家族、友人等','上司','職場の同僚','配偶者、家族、友人等','上司','職場の同僚','配偶者、家族、友人等'];
+const C_GROUPS=[{label:'次の人たちはどのくらい気軽に話ができますか？',from:0},{label:'あなたが困った時、次の人たちはどのくらい頼りになりますか？',from:3},{label:'あなたの個人的な問題を相談したら、次の人たちはどのくらいきいてくれますか？',from:6}];
+const D_Q=['仕事に満足だ','家庭生活に満足だ'];
+// 逆転項目（合計点数法・1始まり）
+const A_REV=[1,2,3,4,5,6,7,11,12,13,15];
+const B_REV=[1,2,3];
+// 追加設問（80項目版・新職業性ストレス簡易調査票 推奨尺度セット短縮版23項目＝厚労省公式）
+// ※職場環境の把握用。高ストレス判定には使用しません（判定は57項目コアで実施）
+const E_OPTS=['そうだ','まあそうだ','ややちがう','ちがう'];
+const E_Q=['感情面で負担になる仕事だ','複数の人からお互いに矛盾したことを要求される','自分の職務や責任が何であるか分かっている','仕事で自分の長所をのばす機会がある'];
+const F_Q=['自分の仕事に見合う給料やボーナスをもらっている','私は上司からふさわしい評価を受けている','職を失う恐れがある','上司は、部下が能力を伸ばす機会を持てるように、取り計らってくれる','上司は誠実な態度で対応してくれる','努力して仕事をすれば、ほめてもらえる','失敗しても挽回（ばんかい）するチャンスがある職場だ'];
+const G_Q=['経営層からの情報は信頼できる','職場や仕事で変化があるときには、従業員の意見が聞かれている','一人ひとりの価値観を大事にしてくれる職場だ','人事評価の結果について十分な説明がなされている','職場では、（正規、非正規、アルバイトなど）いろいろな立場の人が職場の一員として尊重されている','意欲を引き出したり、キャリアに役立つ教育が行われている','仕事のことを考えているため自分の生活を充実させられない','仕事でエネルギーをもらうことで、自分の生活がさらに充実している'];
+const H_Q=['職場で自分がいじめにあっている（セクハラ、パワハラを含む）','私たちの職場では、お互いに理解し認め合っている','仕事をしていると、活力がみなぎるように感じる','自分の仕事に誇りを感じる'];
+
+const AREAS=[
+  {key:'A',title:'Ａ　あなたの仕事について',opts:A_OPTS,q:A_Q},
+  {key:'B',title:'Ｂ　最近1か月間のあなたの状態について',opts:B_OPTS,q:B_Q,groups:null},
+  {key:'C',title:'Ｃ　あなたの周りの方々について',opts:C_OPTS,q:C_Q,groups:C_GROUPS},
+  {key:'D',title:'Ｄ　満足度について',opts:D_OPTS,q:D_Q}
+];
+if(MODE===80){
+  AREAS.push(
+    {key:'E',title:'Ｅ　あなた自身のお仕事について、もう少し詳しくうかがいます',opts:E_OPTS,q:E_Q,
+     note:'※Ｅ〜Ｈは「新職業性ストレス簡易調査票（推奨尺度セット短縮版）」の追加設問です。職場環境の把握用で、高ストレス判定には使用しません。'},
+    {key:'F',title:'Ｆ　あなたが働いている職場について',opts:E_OPTS,q:F_Q},
+    {key:'G',title:'Ｇ　あなたの働いている会社や組織について',opts:E_OPTS,q:G_Q},
+    {key:'H',title:'Ｈ　あなたのお仕事の状況や成果について',opts:E_OPTS,q:H_Q});
+}
+
+const ans={}; AREAS.forEach(a=>ans[a.key]=new Array(a.q.length).fill(null));
+let TOTAL=AREAS.reduce((s,a)=>s+a.q.length,0);
+
+function introInit(){
+  document.getElementById('introCompany').textContent = COMPANY? '実施：'+COMPANY : '';
+  document.getElementById('modeLabel').textContent = MODE+'項目版';
+}
+// ---------- 受検者ID（名簿がある会社のみ照合。IDは受検管理専用・結果は会社に非表示） ----------
+const norm=s=>String(s||'').trim().toLowerCase();
+let ROSTER=null, EID='';
+try{
+  const _regs=JSON.parse(localStorage.getItem('scd_registrations'))||[];
+  const _e=_regs.find(x=>x.token===CTOKEN);
+  if(_e&&Array.isArray(_e.roster)&&_e.roster.length) ROSTER=_e.roster;
+}catch(e){}
+if(ROSTER) document.getElementById('idField').classList.remove('hide');
+
+// ---------- リンク状態の先回りチェック（無効リンク・配信前） ----------
+(function(){
+  if(CTOKEN==='demo') return;
+  let reg=null;
+  try{reg=(JSON.parse(localStorage.getItem('scd_registrations'))||[]).find(x=>x.token===CTOKEN)||null;}catch(e){}
+  const el=document.getElementById('linkWarn');
+  if(!reg){
+    el.innerHTML='⚠ このリンクの会社情報が確認できません。QRコード／URLが途中で切れている可能性があります。<b>配布元（お店のオーナー）にご確認ください</b>。困ったときは<a href="diagnose.html">自動診断</a>へ。';
+    el.classList.remove('hide');
+  }else if(reg.status<3){
+    el.innerHTML='ℹ この会社はまだ受検開始前（決済・配信の準備中）です。会社からの案内をお待ちください。※デモ環境ではこのまま受検を試せます。';
+    el.classList.remove('hide');
+  }
+})();
+
+function start(){
+  if(ROSTER){
+    const v=document.getElementById('empId').value.trim();
+    if(!v || !ROSTER.some(id=>norm(id)===norm(v))){
+      document.getElementById('idErr').classList.remove('hide');
+      document.getElementById('empId').focus();
+      return;
+    }
+    // 二重受検の先回り確認
+    try{
+      const dup=(JSON.parse(localStorage.getItem('scd_results'))||[]).some(x=>x.token===CTOKEN&&norm(x.eid)===norm(v));
+      if(dup && !confirm('このIDでは既に受検済みです。もう一度受検しますか？（新しい結果が追加で記録されます）')) return;
+    }catch(e){}
+    EID=v;
+    document.getElementById('idErr').classList.add('hide');
+  }
+  document.getElementById('intro').classList.add('hide');
+  const f=document.getElementById('survey'); f.classList.remove('hide');
+  document.getElementById('bar').classList.remove('hide');
+  document.getElementById('pTotal').textContent=TOTAL;
+  let html='';
+  AREAS.forEach(a=>{
+    html+=`<div class="area-title">${esc(a.title)}</div>`;
+    if(a.note) html+=`<p class="area-instr">${esc(a.note)}</p>`;
+    a.q.forEach((qt,i)=>{
+      if(a.groups){const g=a.groups.find(g=>g.from===i); if(g) html+=`<div class="cgroup">${esc(g.label)}</div>`;}
+      html+=`<div class="q" id="q_${a.key}_${i}">
+        <div class="q-text"><span class="no">${a.key}${i+1}</span>${esc(qt)}</div>
+        <div class="opts">`+
+        a.opts.map((o,oi)=>`<label class="opt"><input type="radio" name="${a.key}_${i}" value="${oi+1}" onchange="pick('${a.key}',${i},${oi+1})"><span>${o}</span></label>`).join('')+
+        `</div></div>`;
+    });
+  });
+  f.innerHTML=html;
+  updateProg();
+  window.scrollTo(0,0);
+}
+function pick(key,i,val){
+  ans[key][i]=val;
+  document.getElementById('q_'+key+'_'+i).classList.remove('unanswered');
+  updateProg();
+}
+function answeredCount(){let n=0;AREAS.forEach(a=>a.q.forEach((_,i)=>{if(ans[a.key][i]!=null)n++;}));return n;}
+function updateProg(){
+  const d=answeredCount();
+  document.getElementById('pDone').textContent=d;
+  document.getElementById('pFill').style.width=(d/TOTAL*100)+'%';
+  document.getElementById('submitBtn').disabled = d<TOTAL;
+}
+function submitSurvey(){
+  // 未回答があれば最初の未回答へ
+  for(const a of AREAS){for(let i=0;i<a.q.length;i++){if(ans[a.key][i]==null){
+    const el=document.getElementById('q_'+a.key+'_'+i); el.classList.add('unanswered');
+    el.scrollIntoView({behavior:'smooth',block:'center'}); return;
+  }}}
+  showResult(score());
+}
+
+// ---------- 採点（厚労省・合計点数法） ----------
+function score(){
+  const rev=v=>5-v;
+  let A=0; for(let i=0;i<17;i++){let v=ans.A[i]; if(A_REV.includes(i+1))v=rev(v); A+=v;}
+  let B=0; for(let i=0;i<29;i++){let v=ans.B[i]; if(B_REV.includes(i+1))v=rev(v); B+=v;}
+  let C=0; for(let i=0;i<9;i++){C+=ans.C[i];}
+  const high = (B>=77) || ((A+C)>=76 && B>=63);
+  return {A,B,C,AC:A+C,high};
+}
+
+function showResult(r){
+  window.__submitted=true;
+  document.getElementById('survey').classList.add('hide');
+  document.getElementById('bar').classList.add('hide');
+  const res=document.getElementById('result'); res.classList.remove('hide');
+  const bLvl = r.B>=77?'高い':(r.B>=63?'やや高い':'目立たない');
+  const acLvl = r.AC>=76?'高い':'目立たない';
+  // 面談窓口（ダッシュボードの設定を共有・同一オリジンのlocalStorage）
+  let plansHtml='';
+  if(r.high){
+    let s={};try{s=JSON.parse(localStorage.getItem('scd_settings'))||{};}catch(e){}
+    const raw=[];
+    if(s.aUrl)raw.push({label:s.aLabel||'産業医 面接指導',url:s.aUrl});
+    if(s.bUrl)raw.push({label:s.bLabel||'カウンセラー',url:s.bUrl});
+    if(s.cUrl)raw.push({label:s.cLabel||'カウンセラー',url:s.cUrl});
+    if(s.chiikiOn&&s.chiikiUrl)raw.push({label:'地域産業保健センター',url:s.chiikiUrl,free:true});
+    const plans=raw.map(p=>({...p,url:safeUrl(p.url)})).filter(p=>p.url);
+    plansHtml = plans.length
+      ? plans.map(p=>`<a class="plan-btn" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)}${p.free?'<span class="free">無料</span>':''} <span style="color:var(--sub);font-size:12px">予約ページを開く ↗</span></a>`).join('')
+      : '<p class="muted">相談窓口は会社にお問い合わせください。</p>';
+  }
+  res.innerHTML=`
+    <div class="result-hero ${r.high?'r-high':'r-low'}">
+      <div class="muted">あなたのストレスチェック結果</div>
+      <div class="rt">${r.high?'高ストレスに該当します':'高ストレスには該当しません'}</div>
+      <div class="muted">${r.high?'ご希望があれば医師の面接指導などを受けられます':'引き続きセルフケアを心がけましょう'}</div>
+    </div>
+    <div class="card">
+      <div class="rrow"><span>仕事のストレス要因（領域A）</span><span class="lvl">${r.A}点</span></div>
+      <div class="rrow"><span>心身のストレス反応（領域B）</span><span class="lvl">${bLvl}（${r.B}点）</span></div>
+      <div class="rrow"><span>周囲のサポート不足など（領域C）</span><span class="lvl">${r.C}点</span></div>
+      <div class="rrow"><span>要因＋サポート（A＋C）</span><span class="lvl">${acLvl}（${r.AC}点）</span></div>
+      <p class="muted" style="margin:12px 0 0">判定は厚生労働省「数値基準（合計点数法）」に準拠：領域B≥77、または（A＋C）≥76 かつ 領域B≥63 で高ストレス。</p>
+    </div>
+    ${r.high?`<div class="card">
+      <h3 style="margin:0 0 4px;font-size:16px">相談・面接の窓口</h3>
+      <p class="muted" style="margin:0 0 8px">受ける・受けないは<b>あなたが選べます</b>。申し込むと、その時点で結果を会社の実施者へ提供することに同意したものとみなされます。</p>
+      ${plansHtml}
+      <button class="btn ghost" style="margin-top:12px;width:100%" onclick="applyMensetsu()">医師の面接指導を申し込む（実施者へ通知）</button>
+      <div id="applied" class="hide" style="margin-top:10px;color:var(--ok);font-weight:600;font-size:14px">✓ 面接指導のお申し込みを受け付けました。担当より連絡します。</div>
+    </div>`:''}
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:15px">セルフケア情報</h3>
+      <p class="muted" style="margin:0">働く人のメンタルヘルス・ポータルサイト「こころの耳」もご活用ください。<br>
+      <a href="https://kokoro.mhlw.go.jp/" target="_blank" rel="noopener">https://kokoro.mhlw.go.jp/ ↗</a></p>
+    </div>
+    <p class="muted">この結果はご本人にのみ表示されています。会社（人事権者）には、ご本人の同意なく個人結果を提供しません。</p>`;
+  // デモ保存（本番はサーバーに暗号化保存）
+  try{
+    const key='scd_results'; const all=JSON.parse(localStorage.getItem(key))||[];
+    let flat=[]; ['A','B','C','D'].forEach(k=>{flat=flat.concat(ans[k]||[]);});
+    const anomaly=flat.length>0 && new Set(flat).size===1;   // 全問同一回答＝判定信頼性の例外として実施者へ
+    all.unshift({company:COMPANY,token:CTOKEN,eid:EID,code:'EMP-'+Math.floor(Math.random()*9000+1000),
+      A:r.A,B:r.B,C:r.C,high:r.high,anomaly,applied:false,date:new Date().toLocaleString('ja-JP')});
+    localStorage.setItem(key,JSON.stringify(all));
+  }catch(e){}
+  window.scrollTo(0,0);
+}
+function applyMensetsu(){
+  document.getElementById('applied').classList.remove('hide');
+  try{const key='scd_results';const all=JSON.parse(localStorage.getItem(key))||[];
+    if(all[0]){all[0].applied=true;all[0].appliedAt=Date.now();all[0].istatus='申出済み';}
+    localStorage.setItem(key,JSON.stringify(all));}catch(e){}
+  try{const n=JSON.parse(localStorage.getItem('scd_notifications'))||[];
+    n.unshift({ts:new Date().toLocaleString('ja-JP'),type:'面接申出受付',to:'実施者・実施事務従事者',target:COMPANY||'（会社名なし）',result:'記録のみ（デモ・実送信なし）'});
+    localStorage.setItem('scd_notifications',JSON.stringify(n.slice(0,1000)));}catch(e){}
+}
+
+// ---------- 回答消失の防止（送信前にページを閉じようとしたら警告） ----------
+window.addEventListener('beforeunload',function(e){
+  const surveyOpen=!document.getElementById('survey').classList.contains('hide');
+  if(surveyOpen && !window.__submitted && answeredCount()>0){e.preventDefault();e.returnValue='';}
+});
+
+// ---------- 自己テスト（コンソール）：判定境界の確認 ----------
+(function selfTest(){
+  const t=(B,AC)=> (B>=77)||(AC>=76&&B>=63);
+  console.assert(t(77,0)===true,'B77');
+  console.assert(t(76,76)===true,'AC76&B76');
+  console.assert(t(62,120)===false,'B62 low');
+  console.assert(t(63,76)===true,'B63 AC76');
+  console.assert(t(63,75)===false,'AC75');
+})();
+
+introInit();
+</script>
+</body>
+</html>

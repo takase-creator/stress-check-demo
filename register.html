@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ストレスチェック お申し込みフォーム</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;
+    --ok:#27500a;--ok-soft:#eaf3de;--radius:10px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:640px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+  .field{margin-top:16px}
+  .field:first-child{margin-top:0}
+  label.fl{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .req{color:var(--warn);font-size:11px;margin-left:6px}
+  input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+  textarea{min-height:64px;resize:vertical}
+  .price{background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .price small{font-weight:400;color:var(--sub)}
+  .consent{display:flex;gap:9px;align-items:flex-start;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:16px;font-size:14px}
+  .consent input{width:auto;margin-top:3px}
+  .btn{border:none;border-radius:8px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;width:100%}
+  .btn.primary:disabled{background:#b9c6c1;cursor:not-allowed}
+  .btn.sm{padding:6px 11px;font-size:12px;width:auto}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .ok-msg{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:14px}
+  .muted{color:var(--sub);font-size:13px}
+  a{color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line)}
+  th{color:var(--sub);font-size:11px;font-weight:600}
+  .st{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+  .st1{background:var(--warn-soft);color:var(--warn)}
+  .st2{background:var(--brand-soft);color:var(--brand)}
+  .st3{background:var(--ok-soft);color:var(--ok)}
+  .hide{display:none}
+  .note{font-size:12px;color:var(--sub);margin-top:6px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：入力データはこの端末のブラウザ内にのみ保存されます（送信されません）</div>
+<main>
+  <h1>ストレスチェック お申し込み</h1>
+  <p class="lead">加盟店オーナー向けのお申し込みページです。お申し込み後、ご担当者メール宛に決済（カード登録）のご案内をお送りします。</p>
+
+  <div id="okMsg" class="ok-msg hide"></div>
+
+  <div id="qrCard" class="card hide">
+    <h2 style="font-size:15px;margin:0 0 4px">従業員への受検案内（QRコード）</h2>
+    <p class="muted" style="margin:0 0 12px">下のQRコード／URLを従業員に配布してください。スマホで読み取ると受検画面が開きます。</p>
+    <div style="text-align:center"><div id="qr" style="display:inline-block"></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <input id="qrUrl" readonly style="flex:1">
+      <button class="btn ghost sm" onclick="copyUrl(event)">URLをコピー</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field"><label class="fl">会社名<span class="req">必須</span></label>
+      <input id="f-name" oninput="checkForm()" placeholder="例：株式会社みらい商会"></div>
+    <div class="field"><label class="fl">ご担当者名<span class="req">必須</span></label>
+      <input id="f-contact" oninput="checkForm()" placeholder="例：山田 花子"></div>
+    <div class="field"><label class="fl">メールアドレス<span class="req">必須</span></label>
+      <input id="f-email" type="email" oninput="checkForm()" placeholder="例：info@example.co.jp"></div>
+    <div class="field"><label class="fl">電話番号</label>
+      <input id="f-tel" placeholder="例：03-1234-5678"></div>
+    <div class="field"><label class="fl">従業員数<span class="req">必須</span></label>
+      <input id="f-emp" type="number" min="1" oninput="checkForm()" placeholder="例：3"></div>
+    <div class="field"><label class="fl">請求先住所<span class="req">必須</span></label>
+      <textarea id="f-addr" oninput="checkForm()" placeholder="例：東京都〇〇区…"></textarea></div>
+    <div class="field"><label class="fl">調査票の種類</label>
+      <select id="f-mode">
+        <option value="57">57項目（標準・約5〜10分）</option>
+        <option value="80">80項目（職場環境の設問つき・約10〜15分）</option>
+      </select></div>
+
+    <div class="field">
+      <label class="fl">料金プラン</label>
+      <div class="price"><span>スタンダード</span><span>¥20,000 <small>/ 社（年額・税別）</small></span></div>
+    </div>
+
+    <label class="consent">
+      <input id="f-agree" type="checkbox" onchange="checkForm()">
+      <span><a href="privacy.html" target="_blank">プライバシーポリシー</a>を確認し、個人情報（ストレスチェック結果を含む要配慮個人情報）の取扱いに同意します。<span class="req">必須</span></span>
+    </label>
+    <p class="note">クレジットカード番号はこのフォームでは入力しません。お申し込み後、決済代行会社（GMO）の安全な画面でご登録いただきます。</p>
+
+    <div style="margin-top:18px">
+      <button id="submitBtn" class="btn primary" disabled onclick="submitForm()">この内容で申し込む</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:15px;margin:0 0 4px">お申し込み後の流れ</h2>
+    <p class="muted" style="margin:0">① GMOからのメールでカード登録 → ② 決済確認後、受検開始 → ③ QRコードを従業員へ配布 → ④ <a href="owner.html">マイページ</a>で受検状況を確認。<br>※ 従業員個人の結果はオーナー・会社には表示されません（法令に基づき実施者のみが取り扱います）。</p>
+  </div>
+
+  <p class="muted" style="text-align:center"><a href="home.html">ホーム</a>　｜　<a href="owner.html">オーナー用マイページ</a>　｜　<a href="plans.html">料金プラン</a>　｜　<a href="faq.html">FAQ・問い合わせ</a>　｜　<a href="privacy.html">プライバシーポリシー</a></p>
+</main>
+
+<script>
+const KEY='scd_registrations';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function get(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return[];}}
+function set(a){localStorage.setItem(KEY,JSON.stringify(a));}
+const $=id=>document.getElementById(id);
+
+function checkForm(){
+  const ok = $('f-name').value.trim() && $('f-contact').value.trim()
+    && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('f-email').value.trim())
+    && (+$('f-emp').value>0) && $('f-addr').value.trim() && $('f-agree').checked;
+  $('submitBtn').disabled = !ok;
+}
+function submitForm(){
+  const token='C'+Date.now().toString(36);
+  const entry={
+    token, name:$('f-name').value.trim(), contact:$('f-contact').value.trim(),
+    email:$('f-email').value.trim(), tel:$('f-tel').value.trim(),
+    emp:+$('f-emp').value, addr:$('f-addr').value.trim(),
+    mode:$('f-mode').value,
+    agreedAt:new Date().toLocaleString('ja-JP'), status:1
+  };
+  const a=get(); a.unshift(entry); set(a);
+  try{const n=JSON.parse(localStorage.getItem('scd_notifications'))||[];
+    n.unshift({ts:new Date().toLocaleString('ja-JP'),type:'カード登録案内（GMO）',to:entry.email,target:entry.name,result:'記録のみ（デモ・実送信なし）'});
+    localStorage.setItem('scd_notifications',JSON.stringify(n.slice(0,1000)));}catch(e){}
+  $('okMsg').innerHTML='お申し込みを受け付けました。<b>'+esc(entry.email)+'</b> 宛に、GMOからカード登録のご案内メールをお送りします（デモでは送信されません）。受検状況は <a href="owner.html">オーナー用マイページ</a> で確認できます。';
+  $('okMsg').classList.remove('hide');
+  const url=new URL('check.html?c='+token+'&name='+encodeURIComponent(entry.name)+(entry.mode==='80'?'&mode=80':''), location.href).href;
+  $('qrUrl').value=url;
+  const box=$('qr'); box.innerHTML='';
+  if(window.QRCode){new QRCode(box,{text:url,width:160,height:160});}
+  $('qrCard').classList.remove('hide');
+  ['f-name','f-contact','f-email','f-tel','f-emp','f-addr'].forEach(id=>$(id).value='');
+  $('f-agree').checked=false; checkForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function copyUrl(e){const t=$('qrUrl');t.select();try{navigator.clipboard.writeText(t.value);}catch(_){}
+  const b=e.target,o=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=o,1500);}
+</script>
+<script src="bot.js"></script>
+</body>
+</html>

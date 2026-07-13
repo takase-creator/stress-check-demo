@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>操作マニュアル｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;--brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);line-height:1.8;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:760px;margin:0 auto;padding:26px 20px 60px}
+  h1{font-size:22px;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0 0 4px;color:var(--brand)}
+  .role{font-size:12px;color:var(--sub);margin:0 0 12px}
+  ol{margin:0;padding-left:20px}
+  ol li{padding:4px 0}
+  .muted{color:var(--sub);font-size:13px}
+  .toc a{display:inline-block;margin:2px 10px 2px 0}
+  a{color:var(--brand)}
+  code{background:#f1f3f5;padding:1px 6px;border-radius:5px;font-size:13px}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">デモ版：操作の流れを説明する簡易マニュアルです</div>
+<main>
+  <h1>操作マニュアル</h1>
+  <p class="toc muted">対象別に説明します：
+    <a href="#company">加盟店オーナー</a><a href="#emp">従業員</a>
+    <a href="#doctor">アサイン産業医（実施者）</a><a href="#back">ストレスチェック管理本部</a></p>
+
+  <div class="card" id="company">
+    <h2>1. 加盟店オーナー</h2>
+    <p class="role">お申し込み〜従業員への受検案内・状況確認まで</p>
+    <ol>
+      <li><a href="register.html">お申し込みフォーム</a>で会社情報・請求先を入力し、プライバシーポリシーに同意</li>
+      <li>GMOから届く案内メールから、クレジットカードを登録（カード番号は当社では保持しません）</li>
+      <li><a href="owner.html">オーナー用マイページ</a>で<b>従業員名簿（ID＝メール・電話番号・所定の番号）</b>を登録</li>
+      <li>登録後に表示される<b>QRコード／URL</b>を従業員へ配布（メール・掲示・チャット等）。従業員は受検のはじめに自分のIDを入力します</li>
+      <li>マイページで<b>誰が受検済みか（受検の有無のみ）</b>を確認し、未受検の方に再案内</li>
+      <li>従業員<b>個人の結果・点数・判定は見られません</b>（法令に基づき実施者のみが取り扱います）。未受検を理由とする不利益な取扱いは禁止されています</li>
+    </ol>
+  </div>
+
+  <div class="card" id="emp">
+    <h2>2. 従業員</h2>
+    <p class="role">受検〜結果確認・面談の申し込み</p>
+    <ol>
+      <li>配布されたQRコードをスマホで読み取る（またはURLを開く）</li>
+      <li>説明を読んで「受検をはじめる」→ 設問に直感で回答（約5〜10分）</li>
+      <li>「結果を見る」で<b>自分の結果</b>を確認（会社には同意なく共有されません）</li>
+      <li>高ストレスに該当し、希望する場合は「医師の面接指導を申し込む」から申し込み</li>
+    </ol>
+  </div>
+
+  <div class="card" id="doctor">
+    <h2>3. アサイン産業医（実施者・医師／保健師等）</h2>
+    <p class="role">ダッシュボードでの確認と承認</p>
+    <ol>
+      <li><a href="sanpoi.html">実施者ダッシュボード</a>にログイン（デモ用パスコード <code>1234</code>）</li>
+      <li>「該当者なし」の会社は内容を開かず<b>まとめて承認</b>（確認記録つき）</li>
+      <li>「要確認」の会社だけ開いて、匿名の判定結果を確認し承認</li>
+      <li>必要に応じて高ストレス者を面談窓口（A/B/C・地域産業保健センター）へ案内</li>
+      <li>「CSV出力」で一覧をダウンロード</li>
+    </ol>
+  </div>
+
+  <div class="card" id="back">
+    <h2>4. ストレスチェック管理本部</h2>
+    <p class="role">登録・決済・配信の管理（個人結果は扱いません）</p>
+    <ol>
+      <li><a href="hq.html">管理本部ダッシュボード</a>にログイン（デモ用パスコード <code>5678</code>）</li>
+      <li>登録された加盟店の一覧（担当・請求先・ステータス）を確認</li>
+      <li>GMOで一括課金 →「決済確認」→ 決済OKの店舗に「受検を配信」</li>
+      <li>「CSV出力」で取引先リストをダウンロード（請求・営業用）</li>
+      <li>問い合わせは <a href="faq.html">FAQ・問い合わせ</a> 窓口で対応</li>
+    </ol>
+  </div>
+
+  <p class="muted" style="text-align:center"><a href="home.html">ホーム</a>　｜　<a href="plans.html">料金プラン</a>　｜　<a href="faq.html">FAQ・問い合わせ</a></p>
+</main>
+<script src="bot.js"></script>
+</body>
+</html>

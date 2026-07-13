@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ストレスチェックサービス（デモ）</title>
+<meta http-equiv="refresh" content="0; url=home.html">
+<link rel="stylesheet" href="theme.css">
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg,#f2f7f4);color:var(--ink,#182722);
+    display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+  a{color:var(--brand,#0e7a5f);font-weight:600}
+</style>
+</head>
+<body>
+  <div>
+    <p>読み込んでいます…</p>
+    <p>自動で切り替わらない場合は <a href="home.html">こちらをタップ</a> してください。</p>
+  </div>
+  <script>location.replace('home.html'+location.search+location.hash);</script>
+</body>
+</html>

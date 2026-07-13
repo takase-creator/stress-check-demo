@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自動診断｜ストレスチェックサービス</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e4e7eb;--ink:#1c2530;--sub:#5b6675;
+    --brand:#0f6e56;--brand-soft:#e1f5ee;--warn:#b45309;--warn-soft:#fdf1e3;--ok:#27500a;--ok-soft:#eaf3de;--danger:#a32d2d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+  .ribbon{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:12px;padding:6px;font-weight:600}
+  main{max-width:720px;margin:0 auto;padding:26px 20px 80px}
+  h1{font-size:22px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .muted{color:var(--sub);font-size:13px}
+  a{color:var(--brand)}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .row:last-child{border-bottom:none}
+  .st{font-size:16px;line-height:1.4;width:22px;text-align:center;flex:none}
+  .row .tt{font-weight:600}
+  .row .dd{color:var(--sub);font-size:13px}
+  .row .dd b{color:var(--warn)}
+  .btn{border:none;border-radius:9px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn.sm{padding:6px 11px;font-size:12.5px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:14px;list-style:none;position:relative}
+  summary::after{content:"＋";position:absolute;right:16px;color:var(--sub)}
+  details[open] summary::after{content:"－"}
+  details .a{padding:0 16px 14px;font-size:14px;color:#2a333f}
+  details .a ol{margin:6px 0;padding-left:20px}
+  input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:15px}
+  .state{background:var(--brand-soft);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-top:10px}
+  .rolebar{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
+  .rolebar span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 13px;font-size:12.5px;color:var(--sub)}
+</style>
+<link rel="stylesheet" href="theme.css">
+<script src="guard.js"></script>
+</head>
+<body>
+<div class="ribbon">自動診断：この端末のデータをその場で分析します（外部送信はありません）</div>
+<main>
+  <h1>🩹 自動診断</h1>
+  <p class="lead">今の状態を自動で調べて、次にやることをご案内します。お問い合わせの前にまずこちらをどうぞ。</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <h2 style="font-size:16px;margin:0">システムの状態（自動チェック）</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" onclick="runDiag()">再診断</button>
+        <button class="btn sm" onclick="copyDiag(event)">診断結果をコピー</button>
+      </div>
+    </div>
+    <div id="diagRows" style="margin-top:8px"></div>
+    <p class="muted" style="margin:12px 0 0">解決しない場合は <a id="mailLink" href="#">診断結果つきでメール問い合わせ</a>（コピーした診断結果が本文に入るため、やりとりが1往復で済みます）</p>
+  </div>
+
+  <div class="rolebar"><span>お困りごとから探す</span></div>
+
+  <details><summary>🙋 受検リンク／QRコードが開けない・会社名が出ない</summary>
+    <div class="a"><ol>
+      <li>QRコードを再度読み取るか、URLを最初から最後までコピーして開き直してください</li>
+      <li>それでも会社名が出ない場合、リンクが途中で切れています。<b>配布元（お店のオーナー）にURLの再送を依頼</b>してください</li>
+      <li>オーナーの方：<a href="owner.html">マイページ</a>でQRコード／URLをいつでも再表示できます</li>
+    </ol></div></details>
+
+  <details><summary>🙋 「登録されていないID」と言われて受検できない</summary>
+    <div class="a">
+      <div id="dRoster" class="state"></div>
+      <ol>
+        <li>前後の空白・全角/半角・ハイフンの有無など、<b>案内された表記と完全に同じか</b>確認してください（大文字小文字は違ってもOKです）</li>
+        <li>それでも通らない場合、名簿にまだ登録されていません。<b>お店のオーナーにIDの登録を依頼</b>してください</li>
+      </ol></div></details>
+
+  <details><summary>🙋 受検の途中で画面を閉じてしまった／結果をあとから見たい</summary>
+    <div class="a">
+      <p style="margin:6px 0">・送信前の回答は保存されません。お手数ですが<b>最初から受検し直して</b>ください（途中で閉じようとすると確認が表示されます）</p>
+      <p style="margin:6px 0">・結果は<b>受検直後の画面にだけ</b>表示されます（プライバシー保護のため端末に残しません）。見逃した場合は再受検するか、実施者へお問い合わせください</p>
+    </div></details>
+
+  <details><summary>🙋 「高ストレス」と表示された</summary>
+    <div class="a">
+      <p style="margin:6px 0">心配しすぎる必要はありません。約10人に1人が該当する判定です。結果は<b>あなたにしか表示されておらず、会社には伝わっていません</b>。</p>
+      <ol>
+        <li>結果画面の窓口（医師面接・カウンセラー・地域産業保健センター）は<b>無料で申し込めるものもあります</b></li>
+        <li>「医師の面接指導を申し込む」を押すと、実施者（産業医）から連絡が来ます（申出から1か月以内に面接が行われます）</li>
+        <li>申し込むかどうかは<b>あなたの自由</b>です。申し込んだ場合のみ、結果が会社の実施者へ共有されます</li>
+      </ol></div></details>
+
+  <details><summary>🏪 決済（カード登録）のメールが来ない・今どの段階か知りたい</summary>
+    <div class="a">
+      <p style="margin:6px 0">お申し込み時のメールアドレスを入力すると、現在の状態を確認できます。</p>
+      <input id="dEmail" placeholder="例：info@example.co.jp" oninput="checkEmail()">
+      <div id="dEmailResult" class="state hide"></div>
+      <p class="muted" style="margin:8px 0 0">メールが届かない場合：迷惑メールフォルダをご確認ください。それでも無い場合は下のメール問い合わせへ。</p>
+    </div></details>
+
+  <details><summary>🏪 未受検の従業員がいる／QRコードを配り直したい</summary>
+    <div class="a"><ol>
+      <li><a href="owner.html">オーナー用マイページ</a>を開くと、上部の「今やること」に未受検の人数が表示されます</li>
+      <li>同じページでQRコード／URLを再表示して、再配布してください</li>
+      <li>※受検は本人の自由です。<b>未受検を理由とする不利益な取扱いは法律で禁止</b>されています（催促は再案内まで）</li>
+    </ol></div></details>
+
+  <details><summary>🩺 ログインできない（実施者・管理本部）</summary>
+    <div class="a"><ol>
+      <li>パスコードは契約時にお渡ししたものをご利用ください（デモ環境では実施者 1234／管理本部 5678）</li>
+      <li>30分間操作がないと、安全のため自動ログアウトします。再度ログインしてください</li>
+      <li>パスコードを紛失した場合は、管理本部（下のメール）へご連絡ください</li>
+    </ol></div></details>
+
+  <details><summary>⚠ 画面がおかしい・エラーが表示された</summary>
+    <div class="a">
+      <div id="dErr" class="state"></div>
+      <ol>
+        <li>ページを<b>再読み込み</b>（スマホ：下に引っ張る／PC：Ctrl+R）してください</li>
+        <li>直らない場合、別のブラウザ（Chrome・Safari）で開いてください。<b>プライベートモードでは動作しません</b></li>
+        <li>エラーは自動で記録され、本部が確認しています。急ぎの場合は「診断結果をコピー」→メールでお送りください</li>
+      </ol></div></details>
+
+  <p class="muted" style="text-align:center;margin-top:22px">
+    <a href="home.html">ホーム</a>　｜　<a href="faq.html">FAQ・問い合わせ</a>　｜　<a href="manual.html">操作マニュアル</a></p>
+</main>
+
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+const $=id=>document.getElementById(id);
+const norm=s=>String(s||'').trim().toLowerCase();
+function getLS(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return null;}} // null=破損
+let DIAG_TEXT='';
+
+function runDiag(){
+  const rows=[]; const lines=['【自動診断結果 '+new Date().toLocaleString('ja-JP')+'】'];
+  const add=(st,tt,dd)=>{rows.push({st,tt,dd});lines.push((st==='✅'?'OK':'注意')+'：'+tt+(dd?'／'+dd.replace(/<[^>]*>/g,''):''));};
+
+  // 1) ブラウザ保存領域
+  let storageOk=true;
+  try{localStorage.setItem('scd_ping','1');localStorage.removeItem('scd_ping');}catch(e){storageOk=false;}
+  add(storageOk?'✅':'❌','ブラウザのデータ保存',
+    storageOk?'正常に保存できます':'保存できません。<b>プライベートモードを解除</b>して通常のブラウザで開き直してください');
+
+  // 2) データ整合性
+  const keys=['scd_registrations','scd_results','scd_settings','scd_approvals','scd_audit','scd_notifications','scd_plans','scd_errors'];
+  const broken=keys.filter(k=>localStorage.getItem(k)!==null&&getLS(k)===null);
+  add(broken.length?'⚠️':'✅','保存データの整合性',
+    broken.length?('壊れたデータが'+broken.length+'件あります <button class="btn sm" onclick="repair()">壊れた分だけ修復（削除）</button>'):'すべて正常に読み込めます');
+  window.__broken=broken;
+
+  // 3) 申込・契約
+  const regs=getLS('scd_registrations')||[];
+  if(regs.length){
+    const s1=regs.filter(e=>e.status===1).length,s2=regs.filter(e=>e.status===2).length,s3=regs.filter(e=>e.status>=3).length;
+    let dd='登録 '+regs.length+'社（受検配布中 '+s3+'／決済確認待ち '+s1+'／配信待ち '+s2+'）';
+    if(s1)dd+='。<b>カード登録がまだの店舗はGMOからのメールをご確認ください</b>';
+    add(s1+s2?'⚠️':'✅','お申し込み・契約の状態',dd);
+  }else add('✅','お申し込み・契約の状態','この端末に申込データはありません（<a href="register.html">お申し込みはこちら</a>）');
+
+  // 4) 受検の進み具合（名簿との突合）
+  const res=getLS('scd_results')||[];
+  let rosterTotal=0,doneTotal=0;
+  regs.forEach(e=>{
+    const roster=e.roster||[]; rosterTotal+=roster.length;
+    const done=new Set(res.filter(r=>r.token===e.token).map(r=>norm(r.eid)).filter(Boolean));
+    doneTotal+=roster.filter(id=>done.has(norm(id))).length;
+  });
+  if(rosterTotal)add(doneTotal<rosterTotal?'⚠️':'✅','受検の進み具合',
+    '名簿 '+rosterTotal+'名中 '+doneTotal+'名受検済み'+(doneTotal<rosterTotal?'。<b>未受検 '+(rosterTotal-doneTotal)+'名</b> → オーナーはQRを再配布してください':''));
+  else add('✅','受検の進み具合','受検記録 '+res.length+'件（名簿は未登録）');
+
+  // 5) 面接の対応状況
+  const iv=res.filter(r=>r.high&&r.applied);
+  const openSt=['申出済み','日程調整中','予約確定'];
+  const over=iv.filter(r=>openSt.includes(r.istatus||'申出済み')&&Date.now()>(r.appliedAt||Date.parse(r.date)||Date.now())+30*864e5).length;
+  add(over?'❌':'✅','医師面接の対応',
+    iv.length?('申出 '+iv.length+'件'+(over?'、<b>期限超過 '+over+'件</b> → 実施者ダッシュボードの面接管理を至急ご確認ください':'（期限内に進行中）')):'面接の申出はありません');
+
+  // 6) システムエラー
+  const errs=getLS('scd_errors')||[];
+  add(errs.length?'⚠️':'✅','システムエラーの記録',
+    errs.length?('直近 '+errs.length+'件（最新：'+esc(errs[0].ts+' '+errs[0].page)+'）。自動で本部に共有されています'):'エラーはありません');
+
+  $('diagRows').innerHTML=rows.map(r=>'<div class="row"><span class="st">'+r.st+'</span><div><div class="tt">'+r.tt+'</div><div class="dd">'+r.dd+'</div></div></div>').join('');
+  DIAG_TEXT=lines.join('\n');
+  $('mailLink').href='mailto:frawork968@gmail.com?subject='+encodeURIComponent('【ストレスチェック】お問い合わせ（診断結果つき）')+'&body='+encodeURIComponent(DIAG_TEXT+'\n\n▼お困りの内容：\n');
+
+  // お困りごと内の自動状態
+  const rosters=regs.filter(e=>(e.roster||[]).length);
+  $('dRoster').innerHTML=rosters.length
+    ? '現在の状態：この端末には '+rosters.length+' 社の名簿（計 '+rosters.reduce((s,e)=>s+e.roster.length,0)+' 名分のID）が登録されています。'
+    : '現在の状態：この端末に名簿は登録されていません。<b>オーナーがまだ名簿を登録していない可能性が高い</b>です。';
+  $('dErr').innerHTML=errs.length?('現在の状態：エラー記録が '+errs.length+' 件あります（自動で本部に共有済み）'):'現在の状態：エラーの記録はありません。';
+}
+function repair(){
+  (window.__broken||[]).forEach(k=>localStorage.removeItem(k));
+  runDiag();
+}
+function copyDiag(ev){
+  try{navigator.clipboard.writeText(DIAG_TEXT);}catch(e){}
+  const b=ev.target,o=b.textContent;b.textContent='コピーしました';setTimeout(()=>b.textContent=o,1500);
+}
+function checkEmail(){
+  const v=norm($('dEmail').value); const box=$('dEmailResult');
+  if(!v||v.length<4){box.classList.add('hide');return;}
+  const regs=getLS('scd_registrations')||[];
+  const e=regs.find(x=>norm(x.email)===v);
+  box.classList.remove('hide');
+  if(!e){box.innerHTML='この端末に該当するお申し込みが見つかりません。<b>申込時のメールアドレス</b>をご確認いただくか、未申込の場合は<a href="register.html">こちらから</a>。';return;}
+  const stMap={1:'① カード登録のご案内中です。<b>GMOからのメール（迷惑メール含む）をご確認ください</b>',
+    2:'② 決済確認済み。<b>本部が受検の配信準備中</b>です（完了までお待ちください）',
+    3:'③ 受検配布中です。<a href="owner.html">マイページ</a>でQRコードを表示して従業員に配布してください'};
+  box.innerHTML='<b>'+esc(e.name)+'</b>：'+stMap[Math.min(e.status,3)];
+}
+runDiag();
+</script>
+<script src="bot.js"></script>
+</body>
+</html>
